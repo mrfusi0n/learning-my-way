@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #2a1630;
+  --color-soft: #6a5470;
+  --color-line: #dccfd8;
+  --color-blush: #ffd5c7;
+  --color-mist: #faf5f7;
+  --color-board: #3d1c46;
+  --color-tile: #5c3467;
+  --color-lit: #ffe14d;
+  --color-good: #0b6b50;
+  --color-bad: #b3261e;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-gabarito), var(--font-figtree), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  :root { color-scheme: light; }
+  body { background: white; color: var(--color-ink); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  button, summary, label:has(input[type="radio"], input[type="file"]) { cursor: pointer; }
+  button:disabled { cursor: default; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer components {
+  .wrap { width: 100%; max-width: 70rem; margin-inline: auto; padding-inline: 1.25rem; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem;
+    padding: 0.5rem 1.15rem; border-radius: 0.75rem; font-weight: 600; text-align: center;
+    border: 2px solid var(--color-ink); background: white; color: var(--color-ink);
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  .btn:hover { background: var(--color-mist); }
+  .btn-main { background: var(--color-ink); color: white; }
+  .btn-main:hover { background: var(--color-board); }
+  .btn-plain { border-width: 0; padding-inline: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+  .btn-plain:hover { background: transparent; text-decoration-thickness: 2px; }
+  .field {
+    min-height: 2.75rem; padding: 0.4rem 0.75rem; border: 2px solid var(--color-soft);
+    border-radius: 0.6rem; background: white; font-size: 1rem; max-width: 100%;
+  }
+  .link { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 }
