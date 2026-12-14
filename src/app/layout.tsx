@@ -9,7 +9,7 @@ const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: { default: "Ezra Friedlander, full-stack developer", template: "%s | Ezra Friedlander" },
   description:
-    "Full-stack developer and technical lead. Try Short Rounds, a small working assessment app, and see how it was built.",
+    "Full-stack developer and technical lead. Try Learning My Way, a small working assessment app, and see how it was built.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-line">
           <nav aria-label="Main" className="wrap flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
             <Link href="/" className="mr-auto py-1 font-display text-lg font-bold">Ezra Friedlander</Link>
-            <Link href="/rounds" className="py-1 hover:underline">Short Rounds</Link>
+            <Link href="/rounds" className="py-1 hover:underline">Learning My Way</Link>
             <Link href="/how-it-was-built" className="py-1 hover:underline">How it was built</Link>
           </nav>
         </header>

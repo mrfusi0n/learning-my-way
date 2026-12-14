@@ -1,4 +1,4 @@
-# Short Rounds
+# Learning My Way
 
 My portfolio site, built around a small working assessment app. One person plays a short round,
 then someone who knows them reviews every answer and can correct the marks.

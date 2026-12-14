@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "How it was built",
-  description: "The design decisions behind Short Rounds, how AI was used, and what was left out.",
+  description: "The design decisions behind Learning My Way, how AI was used, and what was left out.",
 };
 
 type Point = [term: string, text: string];

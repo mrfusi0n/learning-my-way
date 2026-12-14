@@ -12,12 +12,12 @@ export default function HomePage() {
               I’m a full-stack developer and technical lead with 20+ years in software.
             </p>
             <p className="mt-4 max-w-[34rem] text-xl">
-              This board is from Short Rounds, a small assessment app I made. Play a round, then
+              This board is from Learning My Way, a small assessment app I made. Play a round, then
               switch sides and review the answers.
             </p>
             <p className="mt-6 flex flex-wrap gap-3">
               <Link className="btn btn-main" href="/rounds">
-                Open Short Rounds
+                Open Learning My Way
               </Link>
               <Link className="btn" href="/how-it-was-built">
                 How it was built

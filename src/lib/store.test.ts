@@ -20,11 +20,11 @@ describe("saving", () => {
   });
 
   it("sets unreadable data aside instead of overwriting it", () => {
-    localStorage.setItem("short-rounds", "{broken");
+    localStorage.setItem("learning-my-way", "{broken");
     reload();
     expect(getSnapshot().problem).toBe("unreadable");
     update((data) => ({ ...data, players: [player] }));
-    expect(localStorage.getItem("short-rounds:unreadable")).toBe("{broken");
+    expect(localStorage.getItem("learning-my-way:unreadable")).toBe("{broken");
   });
 
   it("keeps working, and says so, when storage is full", () => {

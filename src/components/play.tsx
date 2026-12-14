@@ -45,7 +45,7 @@ function Round({ session }: { session: Session }) {
         <p className="mt-3 text-xl">Thanks for playing. You can hand this back now.</p>
         <p className="mt-8 flex flex-wrap justify-center gap-3">
           <Link className="btn btn-main" href={`/rounds/review?id=${session.id}`}>Look at the answers</Link>
-          <Link className="btn" href="/rounds">Back to Short Rounds</Link>
+          <Link className="btn" href="/rounds">Back to Learning My Way</Link>
         </p>
       </div>
     );

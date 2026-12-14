@@ -8,7 +8,7 @@ function download() {
   const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "short-rounds-backup.json";
+  link.download = "learning-my-way-backup.json";
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -23,7 +23,7 @@ export function Backup() {
     const backup = parseData(await file.text());
     input.value = ""; // So the same file can be chosen again.
     if (!backup) {
-      setMessage("That file isn’t a Short Rounds backup. Nothing was changed.");
+      setMessage("That file isn’t a Learning My Way backup. Nothing was changed.");
       return;
     }
     update((data) => mergeData(data, backup));

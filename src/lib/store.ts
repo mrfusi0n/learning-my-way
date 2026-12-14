@@ -3,8 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { type Data, dataSchema, emptyData } from "./model";
 
-const KEY = "short-rounds";
-const UNREADABLE_KEY = "short-rounds:unreadable";
+const KEY = "learning-my-way";
+const UNREADABLE_KEY = "learning-my-way:unreadable";
 
 export type Snapshot = { data: Data; problem: "unreadable" | "unsaved" | null };
 
