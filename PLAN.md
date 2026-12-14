@@ -1,0 +1,88 @@
+# Plan
+
+**Status: draft, 2026-12-14. Not agreed yet, and nothing here is built.** The app today has two
+activities (Backtrack and Math facts) and a review screen.
+
+## The idea
+
+Most assessments ask how well someone does under one fixed set of conditions. Learning My Way asks a
+smaller question that a family or tutor can act on: **does this one change help this person?**
+
+It does that with two features, and no more.
+
+### 1. Two Ways (new)
+
+The learner follows short directions on the shape board: "Tap the star, then the circle, then the
+square." Half the turns are plain: the directions show briefly, then disappear. The other half add one
+support: the directions are also read aloud. The two kinds are mixed together, matched in length, and
+drawn from the same rules.
+
+Afterward the learner says which way felt easier. The result puts the counts side by side:
+
+> With reading aloud: 5 of 6. Without: 2 of 6. Sam said reading aloud felt easier.
+
+Rules that keep it honest:
+
+- **"Too close to call" is a normal result,** shown as plainly as a difference. Six turns each way is a
+  small sample, so the page always shows the counts and suggests repeating on another day.
+- **It tests a support, never a type of person.** It must not say "visual learner" or "auditory
+  learner." Matching teaching to a learning style is not supported by research, and the app's name
+  makes that mistake easy to read into it.
+- **No norms, scores against other people, or diagnosis.**
+
+### 2. Second look (exists, gets extended)
+
+Someone who knows the learner goes through every answer, sees what happened, and can correct the
+automatic mark with a reason. The automatic mark always stays visible. Corrections flow through to the
+Two Ways result, so a doorbell during one turn doesn't decide the answer.
+
+## Who it's for
+
+| Person | Wants | Gets |
+|---|---|---|
+| **The helper:** a parent or tutor working one-to-one with someone | To know whether something they could do tomorrow, such as reading directions aloud, is worth doing | One plain comparison, with every answer open to check |
+| **The learner:** roughly 8 to 14 | Something short that doesn't feel like a test, and a say in the result | About five minutes, no visible clock or score, and their opinion recorded next to the counts |
+
+Two more people shape the details without getting features of their own:
+
+- **A visiting developer or hiring manager** has about three minutes, probably on a phone. They need to
+  try it with no setup, see an interesting result, and find the reasoning and code quickly.
+- **A clinician** may look at it. Nothing in it should make one wince: no overclaiming, no hidden
+  scoring, no invented science.
+
+## What happens to the current activities
+
+- **Backtrack** is replaced by Two Ways, which reuses its board, timing, and reload protection.
+  Remembering shapes backwards is a common kind of test and gives a helper nothing to act on.
+- **Math facts** stays as it is. It's finished and useful, but it isn't the headline and gets no new work.
+
+## Order of work
+
+Each step leaves the site working and fit to show.
+
+1. Put the current site online.
+2. Two Ways rules in `src/lib`, with tests: matched, mixed turns; marking; when a difference is called.
+3. The Two Ways screen, replacing the Backtrack try-it on the home page.
+4. The result and review, with a sample person for visitors who don't want to play.
+5. Remove Backtrack. Update "How it was built" and the README. Check on a phone and with a keyboard.
+
+**Done means** a stranger can go from the home page to a Two Ways result in three minutes on a phone.
+Then stop.
+
+## Later, maybe
+
+Mentioned in one short list on "How it was built." No empty screens or disabled buttons.
+
+- Other supports: one step at a time, larger text, extra time.
+- A one-page printout to bring to a school or clinician meeting.
+- A clinician view across several learners, which would need accounts and a server.
+
+## Open questions
+
+1. Is Two Ways the right main idea, and should it replace Backtrack?
+2. Is reading aloud the right first support? It's a familiar accommodation and easy to explain.
+3. Browser speech or recorded clips? Browser speech takes less work, but voices vary and some send text
+   to a server, which would break "nothing leaves the browser." Suggested: use only voices that run on
+   the device, and fall back to recorded clips if those sound poor.
+4. How big must a gap be before the app says a support helped? Suggested start: at least 3 of 6, with
+   counts always shown. It's a design choice, not a statistical finding, and the site should say so.
