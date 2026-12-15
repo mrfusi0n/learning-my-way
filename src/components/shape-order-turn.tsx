@@ -17,11 +17,16 @@ type Props = {
   onAnswer: (answer: number[], ms: number) => void;
 };
 
-/** One turn: read (and maybe hear) the directions, then tap the shapes. Give it a new `key` for each turn. */
+/**
+ * One turn: read (and maybe hear) the directions, then tap the shapes, then press Next.
+ * Undo works until Next, so a slip on the last tap can still be fixed. Give it a new `key` for each turn.
+ */
 export function ShapeOrderTurn({ shapes, aloud, onAnswer }: Props) {
   const [phase, setPhase] = useState<"ready" | "showing" | "answering">("ready");
   const [tapped, setTapped] = useState<number[]>([]);
+  const [lit, setLit] = useState<number | null>(null);
   const answerFrom = useRef(0);
+  const lastTapAt = useRef(0);
   const board = useRef<HTMLDivElement>(null);
   // A string, so the effect below doesn't restart when the parent passes a new array.
   const key = shapes.join();
@@ -44,6 +49,13 @@ export function ShapeOrderTurn({ shapes, aloud, onAnswer }: Props) {
     };
   }, [aloud, key]);
 
+  // A tapped shape stays lit for a moment, then fades.
+  useEffect(() => {
+    if (lit === null) return;
+    const timer = setTimeout(() => setLit(null), 150);
+    return () => clearTimeout(timer);
+  }, [lit, tapped]);
+
   // Keyboard users land on the board as soon as they can answer.
   useEffect(() => {
     if (phase === "answering") board.current?.querySelector("button")?.focus();
@@ -52,12 +64,13 @@ export function ShapeOrderTurn({ shapes, aloud, onAnswer }: Props) {
   function tap(shape: number) {
     // Shapes never repeat in a turn, so a second tap on the same one is a bounce.
     if (tapped.at(-1) === shape || tapped.length === shapes.length) return;
-    const answer = [...tapped, shape];
-    setTapped(answer);
-    if (answer.length === shapes.length) onAnswer(answer, performance.now() - answerFrom.current);
+    setTapped([...tapped, shape]);
+    setLit(shape);
+    lastTapAt.current = performance.now();
   }
 
   const answering = phase === "answering";
+  const done = tapped.length === shapes.length;
   return (
     <div>
       <p role="status" className="sr-only">
@@ -78,9 +91,24 @@ export function ShapeOrderTurn({ shapes, aloud, onAnswer }: Props) {
           <p>{answering ? "Now tap them in order" : "Get ready…"}</p>
         )}
       </div>
-      {/* Dimmed until the shapes can be tapped, so it's clear when to start. */}
-      <div ref={board} className={`[&_button]:transition-opacity ${answering ? "" : "[&_button]:opacity-40"}`}>
-        <ShapeBoard onTap={answering ? tap : undefined} />
+      {/* Dimmed and covered until the shapes can be tapped. The bar empties as the reading time runs out. */}
+      <div ref={board} className={`relative ${answering ? "" : "[&_button]:opacity-40"}`}>
+        <ShapeBoard onTap={answering ? tap : undefined} lit={lit} />
+        {!answering && (
+          <div aria-hidden="true" className="absolute inset-0 grid place-items-center rounded-3xl">
+            <div className="rounded-2xl bg-white px-6 py-4 text-center font-display text-2xl font-bold">
+              Get ready…
+              <div className="mt-2 h-2 w-40 overflow-hidden rounded-full bg-line">
+                {phase === "showing" && (
+                  <div
+                    className="h-full origin-left rounded-full bg-ink"
+                    style={{ animation: `drain ${showMs(shapes.length)}ms linear forwards` }}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       <div className="mt-3 flex min-h-11 flex-wrap items-center gap-x-6 gap-y-2">
         <p className="flex items-center gap-2">
@@ -98,13 +126,23 @@ export function ShapeOrderTurn({ shapes, aloud, onAnswer }: Props) {
             Undo
           </button>
         )}
-        {answering && (
+        {answering && !done && (
           <button
             type="button"
             className="btn btn-plain"
             onClick={() => onAnswer(tapped, performance.now() - answerFrom.current)}
           >
             I don’t remember
+          </button>
+        )}
+        {done && (
+          <button
+            type="button"
+            autoFocus
+            className="btn btn-main ml-auto min-w-32"
+            onClick={() => onAnswer(tapped, lastTapAt.current - answerFrom.current)}
+          >
+            Next
           </button>
         )}
       </div>

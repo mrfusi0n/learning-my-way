@@ -60,13 +60,14 @@ beforeEach(() => {
 
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 
-/** Reads the list while it shows, waits for it to go, then taps those shapes. Returns their indexes. */
+/** Reads the list while it shows, waits for it to go, taps those shapes, then Next. Returns their indexes. */
 function followDirections({ wrong = false } = {}): number[] {
   wait(1000);
   const list = within(screen.getByRole("list", { name: "Shapes to tap" }));
   const names = list.getAllByRole("listitem").map((item) => item.textContent!);
   wait(10_000);
   (wrong ? [...names].reverse() : names).forEach(click);
+  click("Next");
   return names.map((name) => shapes.findIndex((shape) => shape.name === name));
 }
 
@@ -124,7 +125,7 @@ it("saves “I don’t remember” as a miss, with what was tapped", () => {
   expect(saved().trials[1]).toMatchObject({ answer: [item.shapes[0]], auto: "incorrect" });
 });
 
-it("lets the learner undo a tap before the turn is over", () => {
+it("lets the learner undo any tap, even the last, until they press Next", () => {
   vi.useFakeTimers();
   const begun = startShapeOrder(player, start);
   const first = nextTurn(begun)!;
@@ -133,11 +134,18 @@ it("lets the learner undo a tap before the turn is over", () => {
   render(<Play />);
   click("Carry on");
   wait(11_000);
-  const [a, b, ...rest] = nextTurn(saved())!.shapes;
+  const list = nextTurn(saved())!.shapes;
+  const b = list[1];
+  const elsewhere = shapes.findIndex((_, i) => !list.includes(i));
   click(shapes[b].name);
   click("Undo");
-  [a, b, ...rest].forEach((shape) => click(shapes[shape].name));
-  expect(saved().trials[1]).toMatchObject({ answer: [a, b, ...rest], auto: "correct" });
+  list.slice(0, -1).forEach((shape) => click(shapes[shape].name));
+  click(shapes[elsewhere].name);
+  expect(saved().trials).toHaveLength(1);
+  click("Undo");
+  click(shapes[list.at(-1)!].name);
+  click("Next");
+  expect(saved().trials[1]).toMatchObject({ answer: list, auto: "correct" });
 });
 
 it("asks before stopping, and keeps the round to carry on later", () => {
