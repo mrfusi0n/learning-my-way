@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useState } from "react";
-import { longestCorrect } from "@/lib/backtrack";
 import { DECK_SIZE, operations } from "@/lib/facts";
 import { tally } from "@/lib/marks";
 import type { Operation, Player, Session } from "@/lib/model";
-import { startBacktrack, startFacts, withoutPlayer, withSession } from "@/lib/session";
+import { startFacts, startTwoWays, withoutPlayer, withSession } from "@/lib/session";
 import { update } from "@/lib/store";
+import { counts, TURNS } from "@/lib/twoways";
 
 const newRound = () => ({
   id: crypto.randomUUID(),
@@ -39,16 +39,16 @@ export function PlayerPanel({ player, sessions }: { player: Player; sessions: Se
     <div className="mt-8">
       <div className="grid gap-5 md:grid-cols-2">
         <section className="flex flex-col items-start rounded-3xl bg-board p-6 text-white">
-          <h2 className="text-3xl">Backtrack</h2>
+          <h2 className="text-3xl">Two Ways</h2>
           <p className="mt-2 mb-5">
-            Watch the shapes light up, then tap them backwards. A few minutes at most.
+            {`Does reading directions aloud help ${player.name}? ${TURNS} short turns, half of them read aloud, then a side-by-side result. About five minutes, with the sound on.`}
           </p>
           <button
             type="button"
             className="btn mt-auto border-lit bg-lit outline-white hover:bg-white"
-            onClick={() => begin(startBacktrack(player, newRound()))}
+            onClick={() => begin(startTwoWays(player, newRound()))}
           >
-            Start Backtrack
+            Start Two Ways
           </button>
         </section>
         <section className="rounded-3xl bg-blush p-6">
@@ -116,11 +116,14 @@ export function PlayerPanel({ player, sessions }: { player: Player; sessions: Se
 
 function summary(session: Session): string {
   const name =
-    session.activity === "backtrack"
-      ? "Backtrack"
+    session.activity === "twoways"
+      ? "Two Ways"
       : `${operations[session.op].name} up to ${session.max}`;
   if (session.endedAt === null) return `${name}, unfinished`;
-  if (session.activity === "backtrack") return `${name}, longest ${longestCorrect(session)}`;
+  if (session.activity === "twoways") {
+    const { aloud, plain } = counts(session);
+    return `${name}: read aloud ${aloud.right} of ${aloud.counted}, without ${plain.right} of ${plain.counted}`;
+  }
   const { right, counted } = tally(session.trials);
   return `${name}, ${right} of ${counted} right`;
 }

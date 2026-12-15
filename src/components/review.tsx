@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { longestCorrect } from "@/lib/backtrack";
 import { operations, question, trialsByFact } from "@/lib/facts";
 import { finalMark, markNames, tally } from "@/lib/marks";
-import type { BacktrackSession, Player, Session } from "@/lib/model";
+import type { Player, Session } from "@/lib/model";
 import { SAMPLE_PLAYER_ID } from "@/lib/sample";
 import { useStore } from "@/lib/store";
 import { Correction } from "./correction";
 import { FactGrid } from "./fact-grid";
 import { Missing } from "./missing";
-import { SequenceAnswer } from "./sequence-answer";
+import { TwoWaysAnswer, TwoWaysResult } from "./two-ways-result";
 
 export function Review() {
   const id = useSearchParams().get("id");
@@ -27,7 +26,7 @@ function SessionReview(props: { session: Session; player: Player; sessions: Sess
   const { session, player, sessions } = props;
   const { right, counted } = tally(session.trials);
   const date = new Date(session.startedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
-  const title = session.activity === "backtrack" ? "Backtrack" : operations[session.op].name;
+  const title = session.activity === "twoways" ? "Two Ways" : operations[session.op].name;
 
   return (
     <>
@@ -45,8 +44,8 @@ function SessionReview(props: { session: Session; player: Player; sessions: Sess
         </p>
       )}
 
-      {session.activity === "backtrack" ? (
-        <BacktrackSummary session={session} />
+      {session.activity === "twoways" ? (
+        <TwoWaysResult session={session} player={player} />
       ) : (
         <section className="my-8">
           <h2 className="text-2xl">{`${right} of ${counted} right this round`}</h2>
@@ -72,29 +71,14 @@ function SessionReview(props: { session: Session; player: Player; sessions: Sess
   );
 }
 
-function BacktrackSummary({ session }: { session: BacktrackSession }) {
-  const longest = longestCorrect(session);
-  const { right, counted } = tally(session.trials);
-  return (
-    <section className="my-8">
-      <h2 className="text-2xl">
-        {longest > 0 ? `Longest correct: ${longest} shapes` : "No correct sequences this round"}
-      </h2>
-      <p className="mt-1 max-w-prose">
-        {`${right} of ${counted} right. One round is a small sample. Sleep, mood, and noise all move it, so compare it only with this person’s other rounds. It isn’t a diagnosis or a comparison with other people.`}
-      </p>
-    </section>
-  );
-}
-
 function TrialRow({ index, session }: { index: number; session: Session }) {
   const trial = session.trials[index];
   const mark = finalMark(trial);
   const color = { correct: "text-good", incorrect: "text-bad", skip: "text-soft" }[mark];
   return (
     <li className="grid gap-x-6 gap-y-2 border-b border-line py-4 sm:grid-cols-[1fr_9rem_7rem]">
-      {session.activity === "backtrack" ? (
-        <SequenceAnswer trial={session.trials[index]} />
+      {session.activity === "twoways" ? (
+        <TwoWaysAnswer trial={session.trials[index]} />
       ) : (
         <p className="text-xl">
           <strong className="font-display">{question(session.trials[index].item)}</strong>

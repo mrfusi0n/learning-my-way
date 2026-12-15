@@ -38,9 +38,11 @@ const factSchema = z.object({
 });
 export type Fact = z.infer<typeof factSchema>;
 
-const backtrackTrialSchema = z.object({
+const twoWaysTrialSchema = z.object({
   ...trialFields,
-  item: z.array(shape).min(2).max(7),
+  /** The shapes to tap in order, and whether the directions were also read aloud. */
+  item: z.object({ shapes: z.array(shape).min(2).max(7), aloud: z.boolean() }),
+  /** What was tapped. Shorter than the item when the player said they didn't remember. */
   answer: z.array(shape).max(7),
 });
 const factTrialSchema = z.object({
@@ -59,10 +61,18 @@ const sessionFields = {
   resumes: z.number().int().nonnegative(),
 };
 
-const backtrackSessionSchema = z.object({
+/** Which way the learner said felt easier, asked at the end of a Two Ways round. */
+export const feltSchema = z.enum(["aloud", "plain", "same", "unsure"]);
+export type Felt = z.infer<typeof feltSchema>;
+
+const twoWaysSessionSchema = z.object({
   ...sessionFields,
-  activity: z.literal("backtrack"),
-  trials: z.array(backtrackTrialSchema),
+  activity: z.literal("twoways"),
+  trials: z.array(twoWaysTrialSchema),
+  /** Null until the learner answers, or if they stopped before the question. */
+  felt: feltSchema.nullable(),
+  /** The helper's own words about what they saw. Never changes the result. */
+  note: z.string().max(500),
 });
 const factsSessionSchema = z.object({
   ...sessionFields,
@@ -73,7 +83,7 @@ const factsSessionSchema = z.object({
   trials: z.array(factTrialSchema),
 });
 const sessionSchema = z.discriminatedUnion("activity", [
-  backtrackSessionSchema,
+  twoWaysSessionSchema,
   factsSessionSchema,
 ]);
 
@@ -90,10 +100,10 @@ export const dataSchema = z.object({
   sessions: z.array(sessionSchema),
 });
 
-export type BacktrackTrial = z.infer<typeof backtrackTrialSchema>;
+export type TwoWaysTrial = z.infer<typeof twoWaysTrialSchema>;
 export type FactTrial = z.infer<typeof factTrialSchema>;
-export type Trial = BacktrackTrial | FactTrial;
-export type BacktrackSession = z.infer<typeof backtrackSessionSchema>;
+export type Trial = TwoWaysTrial | FactTrial;
+export type TwoWaysSession = z.infer<typeof twoWaysSessionSchema>;
 export type FactsSession = z.infer<typeof factsSessionSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 export type Player = z.infer<typeof playerSchema>;

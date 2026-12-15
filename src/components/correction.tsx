@@ -10,6 +10,7 @@ const marks: Mark[] = ["correct", "incorrect", "skip"];
 const reasons = [
   "Slipped or mistyped",
   "Interrupted",
+  "Couldn’t hear it",
   "Said the right answer aloud",
   "Had help",
   "Other",

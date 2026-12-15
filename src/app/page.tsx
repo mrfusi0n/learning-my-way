@@ -12,8 +12,9 @@ export default function HomePage() {
               I’m a full-stack developer and technical lead with 20+ years in software.
             </p>
             <p className="mt-4 max-w-[34rem] text-xl">
-              This board is from Learning My Way, a small assessment app I made. Play a round, then
-              switch sides and review the answers.
+              This board is from Learning My Way, a small app I made. It asks one question a parent
+              or tutor can act on: does reading directions aloud help this person? Try two turns,
+              or see a sample result.
             </p>
             <p className="mt-6 flex flex-wrap gap-3">
               <Link className="btn btn-main" href="/rounds">

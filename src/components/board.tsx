@@ -1,9 +1,7 @@
 import { Shape, shapes } from "./shapes";
 
-type Props = { lit: number | null; onTap?: (shape: number) => void };
-
 /** The eight shapes. Without `onTap` the buttons are disabled and it only shows. */
-export function BacktrackBoard({ lit, onTap }: Props) {
+export function ShapeBoard({ onTap }: { onTap?: (shape: number) => void }) {
   return (
     <div
       role="group"
@@ -15,11 +13,10 @@ export function BacktrackBoard({ lit, onTap }: Props) {
           key={name}
           type="button"
           aria-label={name}
-          data-lit={lit === i || undefined}
           disabled={!onTap}
           onClick={() => onTap?.(i)}
           style={{ left: `${x}%`, top: `${y}%` }}
-          className="absolute aspect-square w-[21%] rounded-2xl bg-tile p-[3.5%] text-blush outline-white enabled:hover:bg-[#6d4179] enabled:active:bg-lit enabled:active:text-board data-lit:bg-lit data-lit:text-board"
+          className="absolute aspect-square w-[21%] rounded-2xl bg-tile p-[3.5%] text-blush outline-white enabled:hover:bg-[#6d4179] enabled:active:bg-lit enabled:active:text-board"
         >
           <Shape index={i} />
         </button>

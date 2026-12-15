@@ -1,16 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import type { Player } from "@/lib/model";
-import { SAMPLE_PLAYER_ID, SAMPLE_SESSION_ID, withSample } from "@/lib/sample";
+import { SAMPLE_PLAYER_ID } from "@/lib/sample";
 import { update, useStore } from "@/lib/store";
 import { Backup } from "./backup";
 import { PlayerPanel } from "./player-panel";
+import { SampleButton } from "./sample-button";
 
 export function RoundsHome() {
   const store = useStore();
-  const router = useRouter();
   const [chosenId, setChosenId] = useState<string | null>(null);
   if (!store) return <p className="text-soft">Loading saved rounds…</p>;
 
@@ -26,11 +25,6 @@ export function RoundsHome() {
     update((current) => ({ ...current, players: [...current.players, player] }));
     setChosenId(player.id);
     form.reset();
-  }
-
-  function openSample() {
-    update((current) => withSample(current, Date.now()));
-    router.push(`/rounds/review?id=${SAMPLE_SESSION_ID}`);
   }
 
   return (
@@ -79,9 +73,7 @@ export function RoundsHome() {
           </span>
         </form>
         {!data.players.some((p) => p.id === SAMPLE_PLAYER_ID) && (
-          <button type="button" className="btn btn-plain" onClick={openSample}>
-            Just looking? Open a sample
-          </button>
+          <SampleButton className="btn btn-plain">Just looking? Open a sample</SampleButton>
         )}
       </div>
 

@@ -1,18 +1,19 @@
-import { nextSequence } from "./backtrack";
 import { nextFact, solve } from "./facts";
 import type { Data, Player, Session } from "./model";
 import { seeded } from "./random";
 import {
-  answerBacktrack,
   answerFact,
+  answerTwoWays,
+  finishTwoWays,
   reviewTrial,
-  startBacktrack,
   startFacts,
+  startTwoWays,
   withoutPlayer,
 } from "./session";
+import { nextTurn } from "./twoways";
 
 export const SAMPLE_PLAYER_ID = "sample";
-export const SAMPLE_SESSION_ID = "sample-backtrack";
+export const SAMPLE_SESSION_ID = "sample-twoways";
 const DAY = 86_400_000;
 
 /**
@@ -46,20 +47,24 @@ export function withSample(data: Data, now: number): Data {
   }
 
   const startedAt = now - DAY;
-  let trail = startBacktrack(player, { id: SAMPLE_SESSION_ID, now: startedAt, seed: 5 });
-  // Right until the second try at four shapes, then two misses at five.
-  const misses = new Set([5, 6, 7]);
-  for (let item = nextSequence(trail); item; item = nextSequence(trail)) {
-    const turn = trail.trials.length;
-    const answer = [...item].reverse();
-    if (misses.has(turn)) [answer[0], answer[1]] = [answer[1], answer[0]];
-    trail = answerBacktrack(trail, item, answer, {
-      ms: Math.round(item.length * 900 + random() * 900),
-      interrupted: turn === 7,
-      now: startedAt + 90_000,
+  let twoWays = startTwoWays(player, { id: SAMPLE_SESSION_ID, now: startedAt, seed: 5 });
+  const seen = { aloud: 0, plain: 0 };
+  for (let item = nextTurn(twoWays); item; item = nextTurn(twoWays)) {
+    // Read aloud: all right except the fourth, when the doorbell rang. Without: only the two shortest.
+    const n = item.aloud ? seen.aloud++ : seen.plain++;
+    const right = item.aloud ? n !== 3 : n < 2;
+    const [first, second, ...rest] = item.shapes;
+    twoWays = answerTwoWays(twoWays, item, right ? item.shapes : [second, first, ...rest], {
+      ms: Math.round(item.shapes.length * 700 + random() * 1500),
+      interrupted: item.aloud && n === 3,
     });
   }
-  sessions.push(reviewTrial(trail, 7, "skip", "Interrupted", startedAt + 200_000));
+  twoWays = finishTwoWays(twoWays, "aloud", startedAt + 300_000);
+  const doorbell = twoWays.trials.findIndex((trial) => trial.interrupted);
+  sessions.push({
+    ...reviewTrial(twoWays, doorbell, "skip", "Interrupted: the doorbell rang", startedAt + 400_000),
+    note: "Said the shapes under their breath on the quiet turns.",
+  });
 
   const rest = withoutPlayer(data, SAMPLE_PLAYER_ID);
   return {

@@ -1,14 +1,16 @@
-import { isBackwards, nextSequence } from "./backtrack";
+import { isInOrder } from "./twoways";
 import { buildDeck, nextFact, solve, trialsByFact } from "./facts";
 import type {
-  BacktrackSession,
   Data,
   Fact,
   FactsSession,
+  Felt,
   Mark,
   Operation,
   Player,
   Session,
+  Trial,
+  TwoWaysSession,
 } from "./model";
 
 type Start = { id: string; now: number; seed: number };
@@ -23,8 +25,8 @@ const opened = (player: Player, { id, now, seed }: Start) => ({
   resumes: 0,
 });
 
-export function startBacktrack(player: Player, start: Start): BacktrackSession {
-  return { ...opened(player, start), activity: "backtrack", trials: [] };
+export function startTwoWays(player: Player, start: Start): TwoWaysSession {
+  return { ...opened(player, start), activity: "twoways", trials: [], felt: null, note: "" };
 }
 
 export function startFacts(
@@ -39,16 +41,20 @@ export function startFacts(
   return { ...opened(player, start), activity: "facts", op, max, deck, trials: [] };
 }
 
-export function answerBacktrack(
-  session: BacktrackSession,
-  item: number[],
+/** The round stays open after the last turn, for the learner to say which way felt easier. */
+export function answerTwoWays(
+  session: TwoWaysSession,
+  item: { shapes: number[]; aloud: boolean },
   answer: number[],
-  { ms, interrupted, now }: Timing,
-): BacktrackSession {
-  const auto = isBackwards(item, answer) ? "correct" : "incorrect";
+  { ms, interrupted }: Omit<Timing, "now">,
+): TwoWaysSession {
+  const auto = isInOrder(item.shapes, answer) ? "correct" : "incorrect";
   const trial = { item, answer, auto, ms, interrupted } as const;
-  const next: BacktrackSession = { ...session, trials: [...session.trials, { ...trial, reviews: [] }] };
-  return { ...next, endedAt: nextSequence(next) ? null : now };
+  return { ...session, trials: [...session.trials, { ...trial, reviews: [] }] };
+}
+
+export function finishTwoWays(session: TwoWaysSession, felt: Felt | null, now: number): TwoWaysSession {
+  return { ...session, felt, endedAt: now };
 }
 
 export function answerFact(
@@ -64,21 +70,19 @@ export function answerFact(
 }
 
 /** Adds a correction. Earlier corrections and the automatic mark stay in the record. */
-export function reviewTrial(
-  session: Session,
+export function reviewTrial<S extends Session>(
+  session: S,
   index: number,
   mark: Mark | "auto",
   reason: string,
   now: number,
-): Session {
+): S {
   const review = { mark, reason, at: now };
-  const amend = <T extends { reviews: (typeof review)[] }>(trials: T[]): T[] =>
-    trials.map((trial, i) =>
-      i === index ? { ...trial, reviews: [...trial.reviews, review] } : trial,
-    );
-  return session.activity === "backtrack"
-    ? { ...session, trials: amend(session.trials) }
-    : { ...session, trials: amend(session.trials) };
+  const trials = (session.trials as Trial[]).map((trial, i) =>
+    i === index ? { ...trial, reviews: [...trial.reviews, review] } : trial,
+  );
+  // Only `reviews` changed, so each trial is still the kind this session holds.
+  return { ...session, trials } as S;
 }
 
 /** Adds or replaces one session. */
