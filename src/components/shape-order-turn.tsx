@@ -122,36 +122,39 @@ export function ShapeOrderTurn({ shapes, aloud, onAnswer }: Props) {
           </div>
         )}
       </div>
-      <div className="mt-3 flex min-h-11 flex-wrap items-center gap-x-6 gap-y-2">
-        <p className="flex items-center gap-2">
-          <span className="sr-only">{`${tapped.length} of ${shapes.length} tapped`}</span>
-          {shapes.map((shape, i) => (
-            <span
-              key={shape}
-              aria-hidden="true"
-              className={`size-4 rounded-full border-2 border-ink ${i < tapped.length ? "bg-ink" : ""}`}
-            />
-          ))}
-        </p>
-        {answering && tapped.length > 0 && !oops && (
-          <button type="button" className="btn btn-plain" onClick={sayOops}>
-            Oops, I made a mistake
-          </button>
-        )}
-        {canTap && (
-          <button
-            type="button"
-            className="btn btn-plain"
-            onClick={() => onAnswer(tapped, performance.now() - answerFrom.current, false)}
-          >
-            I don’t remember
-          </button>
-        )}
+      {/* Next keeps its place on the right; the links beside it wrap, so a phone never pushes it down. */}
+      <div className="mt-3 flex min-h-11 items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5">
+          <p className="flex min-h-11 items-center gap-2">
+            <span className="sr-only">{`${tapped.length} of ${shapes.length} tapped`}</span>
+            {shapes.map((shape, i) => (
+              <span
+                key={shape}
+                aria-hidden="true"
+                className={`size-4 rounded-full border-2 border-ink ${i < tapped.length ? "bg-ink" : ""}`}
+              />
+            ))}
+          </p>
+          {answering && tapped.length > 0 && !oops && (
+            <button type="button" className="btn btn-plain" onClick={sayOops}>
+              Oops, I made a mistake
+            </button>
+          )}
+          {canTap && (
+            <button
+              type="button"
+              className="btn btn-plain"
+              onClick={() => onAnswer(tapped, performance.now() - answerFrom.current, false)}
+            >
+              I don’t remember
+            </button>
+          )}
+        </div>
         {(done || oops) && (
           <button
             type="button"
             autoFocus
-            className="btn btn-main ml-auto min-w-32"
+            className="btn btn-main shrink-0 px-6"
             onClick={() => onAnswer(tapped, lastTapAt.current - answerFrom.current, oops)}
           >
             Next
