@@ -125,7 +125,7 @@ it("saves “I don’t remember” as a miss, with what was tapped", () => {
   expect(saved().trials[1]).toMatchObject({ answer: [item.shapes[0]], auto: "incorrect" });
 });
 
-it("lets the learner undo any tap, even the last, until they press Next", () => {
+it("records a mistake the learner owns up to, with what they tapped, and moves on", () => {
   vi.useFakeTimers();
   const begun = startShapeOrder(player, start);
   const first = nextTurn(begun)!;
@@ -135,17 +135,16 @@ it("lets the learner undo any tap, even the last, until they press Next", () => 
   click("Carry on");
   wait(11_000);
   const list = nextTurn(saved())!.shapes;
-  const b = list[1];
   const elsewhere = shapes.findIndex((_, i) => !list.includes(i));
-  click(shapes[b].name);
-  click("Undo");
-  list.slice(0, -1).forEach((shape) => click(shapes[shape].name));
+  click(shapes[list[0]].name);
   click(shapes[elsewhere].name);
+  click("Oops, I made a mistake");
+  expect(screen.getAllByText("No problem. On to the next one.").length).toBeGreaterThan(0);
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   expect(saved().trials).toHaveLength(1);
-  click("Undo");
-  click(shapes[list.at(-1)!].name);
   click("Next");
-  expect(saved().trials[1]).toMatchObject({ answer: list, auto: "correct" });
+  expect(saved().trials[1]).toMatchObject({ answer: [list[0], elsewhere], auto: "incorrect", oops: true });
+  expect(saved().trials[0]).toMatchObject({ oops: false });
 });
 
 it("asks before stopping, and keeps the round to carry on later", () => {
@@ -209,6 +208,9 @@ it("shows the result, and a reviewer’s correction flows into it", () => {
   expect(screen.getByText(/5 answers with reading aloud and 6 without/)).toBeInTheDocument();
   expect(screen.getByText("2 of 6")).toBeInTheDocument();
   expect(screen.getByText("Sample person said reading aloud felt easier.")).toBeInTheDocument();
+  // The flag is shown, and doesn't change the count.
+  expect(screen.getByText("⚑ Learner said they made a mistake")).toBeInTheDocument();
+  expect(screen.getByText(/said they made a mistake on 1 answer/)).toBeInTheDocument();
 
   const trials = (getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID) !).trials;
   const missed = trials.findIndex((t) => !t.item.aloud && t.auto === "incorrect");

@@ -29,6 +29,8 @@ const trialSchema = z.object({
   ms: z.number().nonnegative(),
   /** The page was hidden while this question was open, so the time is unreliable. */
   interrupted: z.boolean(),
+  /** The learner pressed "Oops, I made a mistake". Shown to the reviewer; never changes the mark. */
+  oops: z.boolean().default(false),
   /** Corrections by a person, oldest first. The automatic mark is never changed. */
   reviews: z.array(reviewSchema),
 });

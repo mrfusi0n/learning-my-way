@@ -44,6 +44,7 @@ const feltSentences: Record<Felt | "none", string> = {
 export function ShapeOrderResult({ session, player }: { session: Session; player: Player }) {
   const both = counts(session);
   const result = verdict(both);
+  const flagged = session.trials.filter((t) => t.oops).length;
   return (
     <section className="my-8">
       <h2 className="text-3xl">{headlines[result]}</h2>
@@ -52,6 +53,11 @@ export function ShapeOrderResult({ session, player }: { session: Session; player
         <Way label="Without" count={both.plain} trials={session.trials.filter((t) => !t.item.aloud)} />
       </div>
       <p className="mt-5 text-xl">{`${player.name} ${feltSentences[session.felt ?? "none"]}`}</p>
+      {flagged > 0 && (
+        <p className="mt-2 max-w-prose">
+          {`${player.name} said they made a mistake on ${flagged === 1 ? "1 answer" : `${flagged} answers`}, flagged below. The counts don’t change unless you change a mark.`}
+        </p>
+      )}
       <p className="mt-3 max-w-prose">{explanation(result, both)}</p>
       <p className="mt-3 max-w-prose text-soft">
         This tests one support for one person. It doesn’t say what kind of learner anyone is, and it
@@ -128,7 +134,11 @@ export function ShapeOrderAnswer({ trial }: { trial: Trial }) {
       <p className="text-soft">{`Tap these in order: ${shapeList(asked)}.`}</p>
       <ShapeRow label="Asked" items={asked} />
       <ShapeRow label="Tapped" items={trial.answer} />
-      {stopped && <p className="text-sm text-soft">Then said they didn’t remember</p>}
+      {trial.oops ? (
+        <p className="mt-1 w-fit rounded-md bg-lit px-2 font-semibold">⚑ Learner said they made a mistake</p>
+      ) : (
+        stopped && <p className="text-sm text-soft">Then said they didn’t remember</p>
+      )}
     </div>
   );
 }

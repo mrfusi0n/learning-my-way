@@ -201,8 +201,8 @@ function ShapeOrderRound({ session }: { session: Session }) {
       <ShapeOrderTurn
         key={`${session.trials.length}-${session.resumes}`}
         {...item}
-        onAnswer={(answer, ms) =>
-          save(answerShapeOrder(session, item, answer, { ms, interrupted: takeInterrupted() }))
+        onAnswer={(answer, ms, oops) =>
+          save(answerShapeOrder(session, item, answer, { ms, interrupted: takeInterrupted(), oops }))
         }
       />
     </>

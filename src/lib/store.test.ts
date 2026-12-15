@@ -35,6 +35,12 @@ describe("saving", () => {
     expect(getSnapshot()).toMatchObject({ problem: null, data: { sessions: [{ id: shapeOrder.id }] } });
   });
 
+  it("reads rounds saved before the mistake flag as having no flags", () => {
+    const older = JSON.stringify(withSample(emptyData, 0), (key, value) => (key === "oops" ? undefined : value));
+    const read = parseData(older)!;
+    expect(read.sessions[0].trials.every((t) => t.oops === false)).toBe(true);
+  });
+
   it("keeps working, and says so, when storage is full", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("full", "QuotaExceededError");

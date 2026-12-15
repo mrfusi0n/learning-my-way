@@ -17,15 +17,19 @@ export function startShapeOrder(player: Player, { id, now, seed }: Start): Sessi
   };
 }
 
-/** The round stays open after the last turn, for the learner to say which way felt easier. */
+/**
+ * Records one turn. `oops` means the learner said they made a mistake; it is kept beside the
+ * automatic mark, not mixed into it. The round stays open after the last turn, for the learner
+ * to say which way felt easier.
+ */
 export function answerShapeOrder(
   session: Session,
   item: { shapes: number[]; aloud: boolean },
   answer: number[],
-  { ms, interrupted }: { ms: number; interrupted: boolean },
+  { ms, interrupted, oops = false }: { ms: number; interrupted: boolean; oops?: boolean },
 ): Session {
   const auto = isInOrder(item.shapes, answer) ? "correct" : "incorrect";
-  const trial = { item, answer, auto, ms, interrupted } as const;
+  const trial = { item, answer, auto, ms, interrupted, oops } as const;
   return { ...session, trials: [...session.trials, { ...trial, reviews: [] }] };
 }
 

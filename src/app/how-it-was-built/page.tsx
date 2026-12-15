@@ -29,6 +29,10 @@ const decisions: Point[] = [
     "At the end the learner says which way felt easier. It’s shown next to the counts, not mixed into them. The helper can add a note in their own words, which never changes the result.",
   ],
   [
+    "No undo, but the learner can flag a slip",
+    "Fixing an answer after the fact blurs what’s being measured. Instead, “Oops, I made a mistake” ends the turn and keeps what was tapped, with a flag. The reviewer sees the flag and decides whether the answer counts.",
+  ],
+  [
     "People can overrule the score, openly",
     "A reviewer can change any mark and give a reason, so a doorbell during one turn doesn’t decide the result. The automatic mark and every earlier change stay visible.",
   ],
