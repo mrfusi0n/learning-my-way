@@ -21,6 +21,10 @@ Afterward the learner says which way felt easier. The result puts the counts sid
 
 > With reading aloud: 5 of 6. Without: 2 of 6. Sam said reading aloud felt easier.
 
+The helper can add an optional note beside the counts, for what they saw that the counts can't show:
+"Repeated the words under her breath on the quiet turns." It's plain text, with no checklists or
+categories, and it never changes the result.
+
 Rules that keep it honest:
 
 - **"Too close to call" is a normal result,** shown as plainly as a difference. Six turns each way is a
@@ -83,6 +87,8 @@ Mentioned in one short list on "How it was built." No empty screens or disabled 
 2. Is reading aloud the right first support? It's a familiar accommodation and easy to explain.
 3. Browser speech or recorded clips? Browser speech takes less work, but voices vary and some send text
    to a server, which would break "nothing leaves the browser." Suggested: use only voices that run on
-   the device, and fall back to recorded clips if those sound poor.
+   the device, and fall back to recorded clips if those sound poor. Another option: make the clips
+   ahead of time with a free voice model that runs on a computer (Kokoro, Apache 2.0), and ship them
+   with the site.
 4. How big must a gap be before the app says a support helped? Suggested start: at least 3 of 6, with
    counts always shown. It's a design choice, not a statistical finding, and the site should say so.
