@@ -1,7 +1,7 @@
 # Plan
 
-**Status: draft, 2026-12-14. Not agreed yet, and nothing here is built.** The app today has two
-activities (Backtrack and Math facts) and a review screen.
+**Status: steps 2 to 5 built, 2026-12-15, for review. Step 1 (putting the site online) is not done.**
+The app now has Two Ways and Math facts, and a review screen. Backtrack is gone.
 
 ## The idea
 
@@ -89,6 +89,7 @@ Mentioned in one short list on "How it was built." No empty screens or disabled 
    to a server, which would break "nothing leaves the browser." Suggested: use only voices that run on
    the device, and fall back to recorded clips if those sound poor. Another option: make the clips
    ahead of time with a free voice model that runs on a computer (Kokoro, Apache 2.0), and ship them
-   with the site.
+   with the site. *Built: on-device browser voices only. With none, Two Ways says so and doesn't start.*
 4. How big must a gap be before the app says a support helped? Suggested start: at least 3 of 6, with
    counts always shown. It's a design choice, not a statistical finding, and the site should say so.
+   *Built: a gap of at least half the turns, with at least 4 answers that count each way.*

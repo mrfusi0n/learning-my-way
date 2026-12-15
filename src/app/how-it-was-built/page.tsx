@@ -9,48 +9,62 @@ type Point = [term: string, text: string];
 
 const decisions: Point[] = [
   [
-    "A round is a log",
-    "The app saves what was asked, what was answered, and the automatic mark. Scores, the next question, and the math grid are all worked out from that log, so a correction updates everything and nothing falls out of step.",
+    "It tests a support, not a kind of learner",
+    "Two Ways asks whether one change, reading directions aloud, helps one person. It never says “visual learner” or “auditory learner.” Matching teaching to a learning style isn’t supported by research, and the app’s name makes that mistake easy to read into it.",
+  ],
+  [
+    "Both ways get the same turns",
+    "Turns come in pairs of the same length, one read aloud and one not, in random order. The directions stay on screen for the same time either way, so the sound is the only difference.",
+  ],
+  [
+    "Where the line is drawn",
+    "The app calls a difference when the gap is at least half the turns, such as 5 of 6 against 2 of 6. That line is a design choice, not a statistical test. The counts are always shown, and “too close to call” is shown as plainly as a difference.",
+  ],
+  [
+    "The learner gets a say",
+    "At the end the learner says which way felt easier. It’s shown next to the counts, not mixed into them. The helper can add a note in their own words, which never changes the result.",
   ],
   [
     "People can overrule the score, openly",
-    "A reviewer can change any mark and give a reason. The automatic mark and every earlier change stay visible. A correction never alters which questions were asked.",
+    "A reviewer can change any mark and give a reason, so a doorbell during one turn doesn’t decide the result. The automatic mark and every earlier change stay visible.",
+  ],
+  [
+    "A round is a log",
+    "The app saves what was asked, what was answered, and the automatic mark. Results, the next turn, and the math grid are all worked out from that log, so a correction updates everything.",
   ],
   [
     "Reloading doesn’t give a second look",
-    "A round survives a refresh, but Backtrack then shows a new sequence of the same length. Otherwise a reload would be free extra practice.",
-  ],
-  [
-    "Rounds stay short",
-    "Two misses at the same length end a Backtrack round. Math rounds are twelve questions plus one more try at each miss, weighted toward what needs work, with a couple of known facts mixed in.",
-  ],
-  [
-    "The clock is out of sight",
-    "Answers are timed, but the player never sees it. What counts as quick is set for each person, and a time is flagged if they left the page.",
+    "A round survives a refresh, but the next turn then has new shapes of the same length and kind. Otherwise a reload would be free extra practice.",
   ],
   [
     "Nothing leaves the browser",
-    "There are no accounts, analytics, or database. The site’s security policy also tells the browser to block background requests to other sites.",
+    "There are no accounts, analytics, or database, and the site’s security policy blocks background requests to other sites. Reading aloud uses only voices that run on the device, because others can send the words to a server.",
   ],
 ];
 
 const leftOut: Point[] = [
   [
     "Norms, percentiles, and labels",
-    "Those take real research with real participants. The app compares a person only with their own earlier rounds.",
+    "Those take real research with real participants. The app compares one person’s turns with their own other turns.",
   ],
   [
-    "Claims that it trains memory",
-    "Practice makes people better at the game itself. I don’t claim more than that.",
+    "Claims beyond one round",
+    "A result says what happened on one day. It’s a reason to try a support, not proof that it works.",
   ],
   [
-    "Full screen reader support for Backtrack",
-    "The buttons are labeled, but the task is visual. Reading the shapes aloud would turn it into a different test, with results that can’t be compared.",
+    "Full screen reader support for Two Ways",
+    "The buttons are labeled, but a screen reader would read every turn aloud, leaving nothing to compare.",
   ],
   [
     "Accounts and syncing",
     "A backup file moves rounds between devices. A server would mean holding personal data for very little gain.",
   ],
+];
+
+const later = [
+  "Other supports to compare: one step at a time, larger text, extra time.",
+  "A one-page printout to bring to a school or clinician meeting.",
+  "A view across several learners for a clinician, which would need accounts and a server.",
 ];
 
 function Points({ items }: { items: Point[] }) {
@@ -88,12 +102,20 @@ export default function HowPage() {
           <Points items={leftOut} />
         </section>
         <section className="max-w-prose">
+          <h2 className="text-3xl">Later, maybe</h2>
+          <ul className="mt-4 list-disc pl-5">
+            {later.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
+        <section className="max-w-prose">
           <h2 className="text-3xl">Keeping it maintainable</h2>
           <p className="mt-4">
             It’s Next.js, TypeScript, and Tailwind, with Zod checking saved data. The rules for
             choosing and marking questions are plain functions with no React in them, so they’re
             easy to test and change. Every push runs type checks, linting, a production build, and
-            tests of the rules, both activities, corrections, and common accessibility mistakes.
+            tests of the rules, a full round of each activity, corrections, and common accessibility mistakes.
           </p>
         </section>
       </div>
