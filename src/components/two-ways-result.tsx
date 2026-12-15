@@ -6,7 +6,7 @@ import type { Felt, Mark, Player, TwoWaysSession, TwoWaysTrial } from "@/lib/mod
 import { withSession } from "@/lib/session";
 import { update } from "@/lib/store";
 import { type Count, counts, MIN_COUNTED, type Verdict, verdict } from "@/lib/twoways";
-import { directions, Shape, shapes } from "./shapes";
+import { Shape, shapeList, shapes } from "./shapes";
 
 const headlines: Record<Verdict, string> = {
   aloud: "Reading aloud helped this time",
@@ -118,7 +118,7 @@ export function TwoWaysAnswer({ trial }: { trial: TwoWaysTrial }) {
   return (
     <div>
       <p className="font-semibold">{aloud ? "Read aloud" : "Not read aloud"}</p>
-      <p className="text-soft">{directions(asked)}</p>
+      <p className="text-soft">{`Tap these in order: ${shapeList(asked)}.`}</p>
       <ShapeRow label="Asked" items={asked} />
       <ShapeRow label="Tapped" items={trial.answer} />
       {stopped && <p className="text-sm text-soft">Then said they didn’t remember</p>}

@@ -10,7 +10,6 @@ import {
   turnPlan,
   verdict,
 } from "./twoways";
-import { pickVoice } from "./voice";
 
 const player: Player = { id: "p", name: "P", quickMs: 6000 };
 const timing = { ms: 1000, interrupted: false };
@@ -109,23 +108,5 @@ describe("result", () => {
     const corrected = reviewTrial(session, missedAloud, "skip", "Interrupted", 3);
     expect(counts(corrected).aloud).toEqual({ right: before.aloud.right, counted: 5 });
     expect(corrected.trials[missedAloud].auto).toBe("incorrect");
-  });
-});
-
-describe("voice", () => {
-  const voice = (voiceURI: string, lang: string, localService: boolean, isDefault = false) => ({
-    voiceURI,
-    lang,
-    localService,
-    default: isDefault,
-  });
-
-  it("uses only English voices that run on the device", () => {
-    expect(pickVoice([voice("online", "en-US", false, true), voice("fr", "fr-FR", true)])).toBeNull();
-    expect(pickVoice([voice("online", "en-US", false, true), voice("here", "en-GB", true)])?.voiceURI).toBe("here");
-  });
-
-  it("prefers the device's default", () => {
-    expect(pickVoice([voice("a", "en-US", true), voice("b", "en-US", true, true)])?.voiceURI).toBe("b");
   });
 });

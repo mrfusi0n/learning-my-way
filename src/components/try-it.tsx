@@ -5,7 +5,7 @@ import { shuffled } from "@/lib/random";
 import { isInOrder, SHAPE_COUNT } from "@/lib/twoways";
 import { ShapeBoard } from "./board";
 import { SampleButton } from "./sample-button";
-import { unlockSpeech, useVoice } from "./speech";
+import { unlockAudio, useClips } from "./clips";
 import { TwoWaysTurn } from "./two-ways-turn";
 
 type Turn = { shapes: number[]; aloud: boolean };
@@ -15,15 +15,17 @@ const randomThree = () =>
 
 /** Two unsaved turns for the home page: one plain, one read aloud. */
 export function TryIt() {
-  const voice = useVoice();
+  const clips = useClips();
+  // If the sound can't load, the try-it still works, with one plain turn.
+  const sound = clips !== "failed";
   const [turns, setTurns] = useState<Turn[]>([]);
   const [results, setResults] = useState<boolean[]>([]);
   const [run, setRun] = useState(0);
 
   function begin() {
-    unlockSpeech(voice);
+    unlockAudio();
     const plain = { shapes: randomThree(), aloud: false };
-    setTurns(voice ? [plain, { shapes: randomThree(), aloud: true }] : [plain]);
+    setTurns(sound ? [plain, { shapes: randomThree(), aloud: true }] : [plain]);
     setResults([]);
     setRun(run + 1);
   }
@@ -38,7 +40,6 @@ export function TryIt() {
         <TwoWaysTurn
           key={`${run}-${results.length}`}
           {...current}
-          voice={voice ?? null}
           onAnswer={(answer) => setResults([...results, isInOrder(current.shapes, answer)])}
         />
       </div>
@@ -50,11 +51,11 @@ export function TryIt() {
   return (
     <div>
       {/* Same line as the turn label, so the board doesn't jump when the turns start. */}
-      <p className="mb-2 text-soft">{voice === null ? "One turn" : "Two turns: one plain, one read aloud"}</p>
-      <div role="status" className="mb-3 min-h-[7.5rem] rounded-2xl bg-mist px-5 py-3">
+      <p className="mb-2 text-soft">{sound ? "Two turns: one plain, one read aloud" : "One turn"}</p>
+      <div role="status" className="mb-3 flex min-h-[14.5rem] flex-col justify-center rounded-2xl bg-mist px-5 py-3">
         {!done ? (
           <p className="font-display text-2xl font-bold">
-            Read the directions, then tap the shapes in order. Turn the sound on.
+            Read the list, then tap the shapes in order. Turn the sound on.
           </p>
         ) : (
           <>
@@ -64,8 +65,8 @@ export function TryIt() {
                 .join(" ")}
             </p>
             <p className="mt-1">
-              {voice === null
-                ? "This browser has no voice on the device, so there was no turn read aloud."
+              {!sound
+                ? "The sound didn’t load, so there was no turn read aloud."
                 : "A real round has six of each, mixed, and shows them side by side."}
             </p>
           </>
@@ -73,7 +74,7 @@ export function TryIt() {
       </div>
       <ShapeBoard />
       <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <button type="button" className="btn btn-main" disabled={voice === undefined} onClick={begin}>
+        <button type="button" className="btn btn-main" disabled={clips === "loading"} onClick={begin}>
           {done ? "Go again" : "Try two turns"}
         </button>
         <SampleButton className="btn btn-plain">See a sample result</SampleButton>

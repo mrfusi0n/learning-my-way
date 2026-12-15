@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ShapeBoard } from "./board";
-import { directions } from "./shapes";
-import { speak, stopSpeaking } from "./speech";
+import { playDirections, stopAudio } from "./clips";
+import { shapes as allShapes } from "./shapes";
 
 const LEAD_IN = 800;
 
@@ -13,37 +13,36 @@ export const showMs = (length: number) => 1200 + length * 1400;
 type Props = {
   shapes: number[];
   aloud: boolean;
-  /** Needed for turns read aloud. */
-  voice: string | null;
   /** Gets fewer shapes than asked for if the player says they don't remember. */
   onAnswer: (answer: number[], ms: number) => void;
 };
 
 /** One turn: read (and maybe hear) the directions, then tap the shapes. Give it a new `key` for each turn. */
-export function TwoWaysTurn({ shapes, aloud, voice, onAnswer }: Props) {
+export function TwoWaysTurn({ shapes, aloud, onAnswer }: Props) {
   const [phase, setPhase] = useState<"ready" | "showing" | "answering">("ready");
   const [tapped, setTapped] = useState<number[]>([]);
   const answerFrom = useRef(0);
   const board = useRef<HTMLDivElement>(null);
-  const text = directions(shapes);
-  const count = shapes.length;
+  // A string, so the effect below doesn't restart when the parent passes a new array.
+  const key = shapes.join();
 
   useEffect(() => {
+    const sequence = key.split(",").map(Number);
     const timers = [
       setTimeout(() => {
         setPhase("showing");
-        if (aloud && voice) speak(text, voice);
+        if (aloud) playDirections(sequence);
       }, LEAD_IN),
       setTimeout(() => {
         answerFrom.current = performance.now();
         setPhase("answering");
-      }, LEAD_IN + showMs(count)),
+      }, LEAD_IN + showMs(sequence.length)),
     ];
     return () => {
       timers.forEach(clearTimeout);
-      stopSpeaking();
+      stopAudio();
     };
-  }, [aloud, voice, text, count]);
+  }, [aloud, key]);
 
   // Keyboard users land on the board as soon as they can answer.
   useEffect(() => {
@@ -64,9 +63,21 @@ export function TwoWaysTurn({ shapes, aloud, voice, onAnswer }: Props) {
       <p role="status" className="sr-only">
         {answering ? "Now tap them in order" : phase === "showing" ? "Directions" : "Get ready"}
       </p>
-      <p className="mb-3 flex min-h-[7.5rem] items-center rounded-2xl bg-mist px-5 py-3 font-display text-2xl font-bold">
-        {phase === "showing" ? text : answering ? "Now tap them in order" : "Get ready…"}
-      </p>
+      {/* Tall enough for the longest list, so the board never moves. */}
+      <div className="mb-3 flex min-h-[14.5rem] flex-col justify-center rounded-2xl bg-mist px-5 py-3 font-display text-2xl font-bold">
+        {phase === "showing" ? (
+          <>
+            <p>Tap these in order:</p>
+            <ul aria-label="Shapes to tap" className="mt-1 leading-snug">
+              {shapes.map((shape) => (
+                <li key={shape}>{allShapes[shape].name}</li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>{answering ? "Now tap them in order" : "Get ready…"}</p>
+        )}
+      </div>
       <div ref={board}>
         <ShapeBoard onTap={answering ? tap : undefined} />
       </div>

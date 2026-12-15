@@ -18,7 +18,6 @@ export function Shape({ index, className }: { index: number; className?: string 
   );
 }
 
-/** "Tap the star, then the circle, then the square." */
-export function directions(sequence: readonly number[]): string {
-  return `Tap the ${sequence.map((i) => shapes[i].name.toLowerCase()).join(", then the ")}.`;
-}
+/** "star, circle, square" */
+export const shapeList = (sequence: readonly number[]) =>
+  sequence.map((i) => shapes[i].name.toLowerCase()).join(", ");

@@ -10,8 +10,8 @@ import { update, useStore } from "@/lib/store";
 import { isInOrder, nextTurn, TURNS } from "@/lib/twoways";
 import { FactTurn } from "./fact-turn";
 import { Missing } from "./missing";
-import { directions } from "./shapes";
-import { speak, unlockSpeech, useVoice } from "./speech";
+import { type ClipStatus, playCheck, unlockAudio, useClips } from "./clips";
+import { shapeList } from "./shapes";
 import { TwoWaysTurn } from "./two-ways-turn";
 
 const save = (session: Session) => update((data) => withSession(data, session));
@@ -27,11 +27,11 @@ export function Play() {
 function Round({ session }: { session: Session }) {
   const router = useRouter();
   const [begun, setBegun] = useState(false);
-  const voice = useVoice();
+  const clips = useClips();
   const partWay = session.trials.length > 0;
 
   function begin() {
-    if (session.activity === "twoways") unlockSpeech(voice);
+    if (session.activity === "twoways") unlockAudio();
     if (partWay) save({ ...session, resumes: session.resumes + 1 });
     setBegun(true);
   }
@@ -63,7 +63,7 @@ function Round({ session }: { session: Session }) {
             {session.activity === "twoways" ? "Two Ways" : operations[session.op].name}
           </h1>
           {session.activity === "twoways" ? (
-            <TwoWaysIntro voice={voice} partWay={partWay} onBegin={begin} />
+            <TwoWaysIntro clips={clips} partWay={partWay} onBegin={begin} />
           ) : (
             <>
               <p className="my-5 text-xl">
@@ -77,7 +77,7 @@ function Round({ session }: { session: Session }) {
           )}
         </div>
       ) : session.activity === "twoways" ? (
-        <TwoWaysRound session={session} voice={voice ?? null} />
+        <TwoWaysRound session={session} />
       ) : (
         <FactsRound session={session} />
       )}
@@ -88,25 +88,24 @@ function Round({ session }: { session: Session }) {
   );
 }
 
-type IntroProps = { voice: string | null | undefined; partWay: boolean; onBegin: () => void };
+type IntroProps = { clips: ClipStatus; partWay: boolean; onBegin: () => void };
 
-function TwoWaysIntro({ voice, partWay, onBegin }: IntroProps) {
+function TwoWaysIntro({ clips, partWay, onBegin }: IntroProps) {
   return (
     <>
       <p className="my-5 text-xl">
-        You’ll see short directions, like “Tap the star, then the circle.” They disappear after a
-        few seconds. Then tap the shapes in that order. Some turns are also read aloud, so turn the
+        You’ll see a short list of shapes to tap. It disappears after a few seconds. Then tap the
+        shapes in that order. Some turns are also read aloud, so turn the
         sound on. Everyone misses some.
       </p>
-      {voice === undefined && <p role="status">Getting the voice ready…</p>}
-      {voice === null && (
+      {clips === "loading" && <p role="status">Getting the sound ready…</p>}
+      {clips === "failed" && (
         <p role="alert" className="rounded-xl bg-blush px-4 py-3">
-          This browser doesn’t have a voice that runs on this device, so it can’t read the
-          directions aloud. Voices that run elsewhere would send the words to another company, so
-          they aren’t used. Try another browser or device.
+          The sound for reading aloud didn’t load, so this round can’t start. Check the connection
+          and reload the page.
         </p>
       )}
-      {voice && (
+      {clips === "ready" && (
         <p className="flex flex-wrap items-center gap-3">
           <button type="button" className="btn btn-main min-w-40 text-xl" onClick={onBegin}>
             {partWay ? "Carry on" : "Start"}
@@ -114,7 +113,10 @@ function TwoWaysIntro({ voice, partWay, onBegin }: IntroProps) {
           <button
             type="button"
             className="btn"
-            onClick={() => speak("This is how the directions will sound.", voice)}
+            onClick={() => {
+              unlockAudio();
+              playCheck();
+            }}
           >
             Check the sound
           </button>
@@ -147,7 +149,7 @@ const TWO_WAYS_PRACTICE = [
   { shapes: [4, 1, 7], aloud: true },
 ];
 
-function TwoWaysRound({ session, voice }: { session: TwoWaysSession; voice: string | null }) {
+function TwoWaysRound({ session }: { session: TwoWaysSession }) {
   const takeInterrupted = useInterruptions();
   const [practice, setPractice] = useState(session.trials.length === 0 ? 0 : null);
   const [practiceResult, setPracticeResult] = useState<boolean | null>(null);
@@ -161,7 +163,6 @@ function TwoWaysRound({ session, voice }: { session: TwoWaysSession; voice: stri
           <TwoWaysTurn
             key={practice}
             {...turn}
-            voice={voice}
             onAnswer={(answer) => setPracticeResult(isInOrder(turn.shapes, answer))}
           />
         </>
@@ -171,7 +172,7 @@ function TwoWaysRound({ session, voice }: { session: TwoWaysSession; voice: stri
     return (
       <div className="py-10">
         <p role="status" className="font-display text-3xl font-bold">
-          {practiceResult ? "That’s it!" : `Not quite. It was: ${directions(turn.shapes)}`}
+          {practiceResult ? "That’s it!" : `Not quite. It was: ${shapeList(turn.shapes)}.`}
         </p>
         <button
           type="button"
@@ -199,7 +200,6 @@ function TwoWaysRound({ session, voice }: { session: TwoWaysSession; voice: stri
       <TwoWaysTurn
         key={`${session.trials.length}-${session.resumes}`}
         {...item}
-        voice={voice}
         onAnswer={(answer, ms) =>
           save(answerTwoWays(session, item, answer, { ms, interrupted: takeInterrupted() }))
         }

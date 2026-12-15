@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import HowPage from "@/app/how-it-was-built/page";
 import HomePage from "@/app/page";
 import { nextFact, solve } from "@/lib/facts";
@@ -9,6 +9,7 @@ import { SAMPLE_SESSION_ID, withSample } from "@/lib/sample";
 import { answerTwoWays, startFacts, startTwoWays } from "@/lib/session";
 import { getSnapshot, reload, update } from "@/lib/store";
 import { nextTurn, TURNS } from "@/lib/twoways";
+import { loadClips } from "./clips";
 import { Play } from "./play";
 import { Review } from "./review";
 import { RoundsHome } from "./rounds-home";
@@ -25,29 +26,32 @@ const start = { id: "s", now: 1, seed: 3 };
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const saved = () => getSnapshot().data.sessions[0];
 
-/** A browser with one English voice on the device. Records what it says. */
-const speech = vi.hoisted(() => ({
-  voices: [{ voiceURI: "here", lang: "en-US", localService: true, default: true }],
-  said: [] as string[],
-}));
-vi.stubGlobal("speechSynthesis", {
-  getVoices: () => speech.voices,
-  speak: ({ text }: { text: string }) => text.trim() && speech.said.push(text),
-  cancel: () => {},
-  addEventListener: () => {},
-  removeEventListener: () => {},
-});
+/** The browser's audio player, standing in for real sound. Records which clips were played. */
+const audio = vi.hoisted(() => ({ played: [] as string[] }));
+vi.stubGlobal("fetch", async (url: string) => ({ ok: true, arrayBuffer: async () => url }));
 vi.stubGlobal(
-  "SpeechSynthesisUtterance",
+  "AudioContext",
   class {
-    constructor(public text: string) {}
+    currentTime = 0;
+    destination = {};
+    resume = async () => {};
+    decodeAudioData = async (url: string) => ({ name: url.slice("/audio/".length, -".mp3".length), duration: 0.5 });
+    createBufferSource() {
+      const source = {
+        buffer: { name: "" },
+        connect: () => {},
+        start: () => audio.played.push(source.buffer.name),
+        stop: () => {},
+      };
+      return source;
+    }
   },
 );
+beforeAll(() => loadClips());
 
 beforeEach(() => {
   vi.useRealTimers();
-  speech.said = [];
-  speech.voices = [{ voiceURI: "here", lang: "en-US", localService: true, default: true }];
+  audio.played = [];
   localStorage.clear();
   reload();
   nav.id = "s";
@@ -56,17 +60,24 @@ beforeEach(() => {
 
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 
-/** Reads the directions while they show, waits for them to go, then taps what they said. */
-function followDirections({ wrong = false } = {}): string {
+/** Reads the list while it shows, waits for it to go, then taps those shapes. Returns their indexes. */
+function followDirections({ wrong = false } = {}): number[] {
   wait(1000);
-  const text = screen.getByText(/^Tap the /).textContent!;
-  const names = text.slice("Tap the ".length, -1).split(", then the ");
+  const list = within(screen.getByRole("list", { name: "Shapes to tap" }));
+  const names = list.getAllByRole("listitem").map((item) => item.textContent!);
   wait(10_000);
-  (wrong ? names.reverse() : names).forEach((name) =>
-    click(shapes.find((shape) => shape.name.toLowerCase() === name)!.name),
-  );
-  return text;
+  (wrong ? [...names].reverse() : names).forEach(click);
+  return names.map((name) => shapes.findIndex((shape) => shape.name === name));
 }
+
+/** The clips that should play for a list of shapes. */
+const clipsFor = (list: number[]) => [
+  "intro",
+  ...list.map((shape, i) => {
+    const slug = shapes[shape].name.toLowerCase().replace(" ", "-");
+    return `${i < list.length - 1 ? "item" : "last"}-${slug}`;
+  }),
+];
 
 it("plays Two Ways from practice to the learner’s say", () => {
   vi.useFakeTimers();
@@ -77,19 +88,20 @@ it("plays Two Ways from practice to the learner’s say", () => {
   expect(screen.getByRole("status")).toHaveTextContent("That’s it!");
   click("Next practice");
   const heard = followDirections();
-  expect(speech.said).toEqual([heard]);
+  expect(audio.played).toEqual(clipsFor(heard));
   click("Begin");
   expect(saved().trials).toHaveLength(0);
 
-  speech.said = [];
+  audio.played = [];
   const aloud: string[] = [];
   for (let turn = 0; turn < TURNS; turn++) {
     const item = nextTurn(saved() as TwoWaysSession)!;
-    const text = followDirections({ wrong: !item.aloud });
-    if (item.aloud) aloud.push(text);
+    const shown = followDirections({ wrong: !item.aloud });
+    expect(shown).toEqual(item.shapes);
+    if (item.aloud) aloud.push(...clipsFor(shown));
   }
   // Only the turns meant to be read aloud were.
-  expect(speech.said).toEqual(aloud);
+  expect(audio.played).toEqual(aloud);
   click("When it was read aloud");
   expect(screen.getByRole("heading", { name: "All done" })).toBeInTheDocument();
   expect(saved()).toMatchObject({ felt: "aloud", endedAt: expect.any(Number) });
@@ -121,17 +133,6 @@ it("picks up an unfinished round with fresh shapes of the same kind", () => {
   click("Carry on");
   expect(screen.getByText(`2 of ${TURNS}`)).toBeInTheDocument();
   expect(saved()).toMatchObject({ resumes: 1, trials: [{ item: first }] });
-});
-
-it("won’t start without a voice on the device", () => {
-  vi.useFakeTimers();
-  speech.voices = [{ voiceURI: "online", lang: "en-US", localService: false, default: true }];
-  update(() => ({ ...emptyData, players: [player], sessions: [startTwoWays(player, start)] }));
-  render(<Play />);
-  expect(screen.getByText("Getting the voice ready…")).toBeInTheDocument();
-  wait(2000);
-  expect(screen.getByRole("alert")).toHaveTextContent("doesn’t have a voice that runs on this device");
-  expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
 });
 
 it("lets a visitor try one turn each way on the home page", () => {

@@ -14,7 +14,11 @@ const decisions: Point[] = [
   ],
   [
     "Both ways get the same turns",
-    "Turns come in pairs of the same length, one read aloud and one not, in random order. The directions stay on screen for the same time either way, so the sound is the only difference.",
+    "Turns come in pairs of the same length, one read aloud and one not, in random order. The directions are a short list of shapes, and they stay on screen for the same time either way, so the sound is the only difference.",
+  ],
+  [
+    "One voice, recorded ahead of time",
+    "Browser voices vary from device to device, and some send the words to a server. Instead, a script makes short clips with Kokoro, an open voice model, and the page stitches them together: “Tap these in order:”, then each shape.",
   ],
   [
     "Where the line is drawn",
@@ -38,7 +42,7 @@ const decisions: Point[] = [
   ],
   [
     "Nothing leaves the browser",
-    "There are no accounts, analytics, or database, and the site’s security policy blocks background requests to other sites. Reading aloud uses only voices that run on the device, because others can send the words to a server.",
+    "There are no accounts, analytics, or database, and the site’s security policy blocks background requests to other sites.",
   ],
 ];
 
