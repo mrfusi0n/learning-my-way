@@ -193,7 +193,7 @@ it("shows the result, and a reviewer’s correction flows into it", () => {
   update(() => withSample(emptyData, Date.now()));
   nav.id = SAMPLE_SESSION_ID;
   render(<Review />);
-  expect(screen.getByRole("heading", { name: "Reading aloud helped this time" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Went better with reading aloud this time" })).toBeInTheDocument();
   expect(screen.getByText("5 of 5")).toBeInTheDocument();
   expect(screen.getByText("2 of 6")).toBeInTheDocument();
   expect(screen.getByText("Sample person said reading aloud felt easier.")).toBeInTheDocument();

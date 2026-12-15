@@ -9,8 +9,8 @@ import { type Count, counts, MIN_COUNTED, type Verdict, verdict } from "@/lib/sh
 import { Shape, shapeList, shapes } from "./shapes";
 
 const headlines: Record<Verdict, string> = {
-  aloud: "Reading aloud helped this time",
-  plain: "It went better without reading aloud this time",
+  aloud: "Went better with reading aloud this time",
+  plain: "Went better without reading aloud this time",
   close: "Too close to call",
   "too-few": "Not enough answers to compare",
 };
