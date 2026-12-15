@@ -6,7 +6,6 @@ import {
   isInOrder,
   LENGTHS,
   nextTurn,
-  TURNS,
   turnPlan,
   verdict,
 } from "./shape-order";
@@ -16,8 +15,8 @@ const timing = { ms: 1000, interrupted: false };
 const start = (seed = 42) => startShapeOrder(player, { id: "s", now: 1, seed });
 
 /** Plays every turn. `right` decides, from the turn's way, whether it's answered correctly. */
-function play(right: (aloud: boolean, turn: number) => boolean, seed = 42): Session {
-  let session = start(seed);
+function play(right: (aloud: boolean, turn: number) => boolean, seed = 42, turns: Session["turns"] = 12): Session {
+  let session = { ...start(seed), turns };
   for (let item = nextTurn(session); item; item = nextTurn(session)) {
     const answer = right(item.aloud, session.trials.length) ? item.shapes : [...item.shapes].reverse();
     session = answerShapeOrder(session, item, answer, timing);
@@ -26,18 +25,18 @@ function play(right: (aloud: boolean, turn: number) => boolean, seed = 42): Sess
 }
 
 describe("turns", () => {
-  it("are matched: each way gets the same lengths, at the same points", () => {
+  it.each([4, 8, 12] as const)("are matched in a round of %i: each way gets the same lengths, at the same points", (turns) => {
     for (const seed of [1, 2, 3, 99]) {
-      const plan = turnPlan(seed);
-      expect(plan).toHaveLength(TURNS);
+      const plan = turnPlan(seed, turns);
+      expect(plan).toHaveLength(turns);
       const lengths = (aloud: boolean) => plan.filter((t) => t.aloud === aloud).map((t) => t.length);
-      expect(lengths(true)).toEqual(LENGTHS);
-      expect(lengths(false)).toEqual(LENGTHS);
+      expect(lengths(true)).toEqual(LENGTHS[turns]);
+      expect(lengths(false)).toEqual(LENGTHS[turns]);
     }
   });
 
   it("are mixed, in an order that changes from round to round", () => {
-    const orders = new Set([1, 2, 3, 4, 5, 6].map((seed) => turnPlan(seed).map((t) => +t.aloud).join("")));
+    const orders = new Set([1, 2, 3, 4, 5, 6].map((seed) => turnPlan(seed, 12).map((t) => +t.aloud).join("")));
     expect(orders.size).toBeGreaterThan(1);
   });
 
@@ -72,6 +71,12 @@ describe("marking", () => {
 });
 
 describe("result", () => {
+  it("never calls a difference from a 4-turn round, but can from 8", () => {
+    const aloudOnly = (aloud: boolean) => aloud;
+    expect(verdict(counts(play(aloudOnly, 42, 4)))).toBe("too-few");
+    expect(verdict(counts(play(aloudOnly, 42, 8)))).toBe("aloud");
+  });
+
   const count = (right: number, counted = 6) => ({ right, counted });
 
   it("calls a difference at a gap of 3 of 6 or more", () => {

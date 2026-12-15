@@ -8,7 +8,7 @@ import { emptyData } from "@/lib/model";
 import { SAMPLE_SESSION_ID, withSample } from "@/lib/sample";
 import { answerShapeOrder, startShapeOrder } from "@/lib/session";
 import { getSnapshot, reload, update } from "@/lib/store";
-import { nextTurn, TURNS } from "@/lib/shape-order";
+import { nextTurn } from "@/lib/shape-order";
 import { loadClips } from "./clips";
 import { Play } from "./play";
 import { Review } from "./review";
@@ -80,22 +80,16 @@ const clipsFor = (list: number[]) => [
   }),
 ];
 
-it("plays Shape order from practice to the learner’s say", () => {
+it("plays a round of the chosen length, through to the learner’s say", () => {
   vi.useFakeTimers();
   update(() => ({ ...emptyData, players: [player], sessions: [startShapeOrder(player, start)] }));
   render(<Play />);
-  click("Start");
-  followDirections();
-  expect(screen.getByRole("status")).toHaveTextContent("That’s it!");
-  click("Next practice");
-  const heard = followDirections();
-  expect(audio.played).toEqual(clipsFor(heard));
-  click("Begin");
-  expect(saved().trials).toHaveLength(0);
+  click(/^8 turns/);
+  expect(saved()).toMatchObject({ turns: 8, trials: [] });
+  expect(screen.getByText("1 of 8")).toBeInTheDocument();
 
-  audio.played = [];
   const aloud: string[] = [];
-  for (let turn = 0; turn < TURNS; turn++) {
+  for (let turn = 0; turn < 8; turn++) {
     const item = nextTurn(saved())!;
     const shown = followDirections({ wrong: !item.aloud });
     expect(shown).toEqual(item.shapes);
@@ -170,7 +164,7 @@ it("picks up an unfinished round with fresh shapes of the same kind", () => {
   update(() => ({ ...emptyData, players: [player], sessions: [session] }));
   render(<Play />);
   click("Carry on");
-  expect(screen.getByText(`2 of ${TURNS}`)).toBeInTheDocument();
+  expect(screen.getByText("2 of 12")).toBeInTheDocument();
   expect(saved()).toMatchObject({ resumes: 1, trials: [{ item: first }] });
 });
 

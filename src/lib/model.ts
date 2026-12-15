@@ -47,6 +47,8 @@ const sessionSchema = z.object({
   seed: z.number().int(),
   /** How many times the round was reopened part-way. */
   resumes: z.number().int().nonnegative(),
+  /** How many turns the round has. Rounds saved before there was a choice had 12. */
+  turns: z.union([z.literal(4), z.literal(8), z.literal(12)]).default(12),
   trials: z.array(trialSchema),
   /** Null until the learner answers, or if they stopped before the question. */
   felt: feltSchema.nullable(),

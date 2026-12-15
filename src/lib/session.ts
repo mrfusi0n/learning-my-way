@@ -3,6 +3,7 @@ import type { Data, Felt, Mark, Player, Session } from "./model";
 
 type Start = { id: string; now: number; seed: number };
 
+/** Starts with 12 turns. The learner can choose another size before the first answer. */
 export function startShapeOrder(player: Player, { id, now, seed }: Start): Session {
   return {
     id,
@@ -11,6 +12,7 @@ export function startShapeOrder(player: Player, { id, now, seed }: Start): Sessi
     endedAt: null,
     seed,
     resumes: 0,
+    turns: 12,
     trials: [],
     felt: null,
     note: "",

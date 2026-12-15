@@ -4,9 +4,17 @@ import { seeded, shuffled } from "./random";
 
 export const SHAPE_COUNT = 8;
 
-/** Each way gets one turn at each of these lengths. */
-export const LENGTHS = [3, 3, 4, 4, 5, 5];
-export const TURNS = LENGTHS.length * 2;
+/**
+ * How many turns a round can have, and the list lengths each way gets. Every size is a full
+ * round, but 4 turns is only 2 each way, so it shows the counts without calling a difference.
+ */
+export const LENGTHS = {
+  4: [3, 4],
+  8: [3, 4, 4, 5],
+  12: [3, 3, 4, 4, 5, 5],
+} as const;
+export type RoundSize = keyof typeof LENGTHS;
+export const ROUND_SIZES = [4, 8, 12] as const satisfies RoundSize[];
 
 /** Each way needs at least this many answers that count before the two are compared. */
 export const MIN_COUNTED = 4;
@@ -25,9 +33,9 @@ type Turn = { length: number; aloud: boolean };
  * get the same lengths at the same point in the round, and tiredness or warming up
  * falls on both equally.
  */
-export function turnPlan(seed: number): Turn[] {
+export function turnPlan(seed: number, turns: RoundSize): Turn[] {
   const random = seeded(seed);
-  return LENGTHS.flatMap((length) => {
+  return LENGTHS[turns].flatMap((length) => {
     const aloudFirst = random() < 0.5;
     return [
       { length, aloud: aloudFirst },
@@ -42,9 +50,9 @@ export function turnPlan(seed: number): Turn[] {
  * than a second look at the same one.
  */
 export function nextTurn(
-  session: Pick<Session, "seed" | "resumes" | "trials">,
+  session: Pick<Session, "seed" | "resumes" | "trials" | "turns">,
 ): { shapes: number[]; aloud: boolean } | null {
-  const turn = turnPlan(session.seed)[session.trials.length];
+  const turn = turnPlan(session.seed, session.turns)[session.trials.length];
   if (!turn) return null;
   const random = seeded(session.seed + session.trials.length * 101 + session.resumes * 7919);
   const all = Array.from({ length: SHAPE_COUNT }, (_, i) => i);

@@ -10,7 +10,7 @@ export default function HomePage() {
           <div>
             <h1 className="text-5xl md:text-6xl">Learning My Way</h1>
             <p className="mt-4 max-w-[34rem] text-xl">
-              Does reading directions aloud help this person? They play a short round, about five
+              Does reading directions aloud help this person? They play a short round, 1 to 3
               minutes, with half the turns read aloud. Then someone who knows them looks over every
               answer and the result.
             </p>

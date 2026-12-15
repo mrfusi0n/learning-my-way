@@ -6,10 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Felt, Session } from "@/lib/model";
 import { answerShapeOrder, finishShapeOrder, withSession } from "@/lib/session";
 import { update, useStore } from "@/lib/store";
-import { isInOrder, nextTurn, TURNS } from "@/lib/shape-order";
+import { nextTurn, ROUND_SIZES, type RoundSize } from "@/lib/shape-order";
 import { Missing } from "./missing";
 import { type ClipStatus, playCheck, unlockAudio, useClips } from "./clips";
-import { shapeList } from "./shapes";
 import { ShapeOrderTurn } from "./shape-order-turn";
 
 const save = (session: Session) => update((data) => withSession(data, session));
@@ -28,9 +27,10 @@ function Round({ session }: { session: Session }) {
   const clips = useClips();
   const partWay = session.trials.length > 0;
 
-  function begin() {
+  /** A new round starts with the size the learner chose. A round already started keeps its size. */
+  function begin(turns: RoundSize) {
     unlockAudio();
-    if (partWay) save({ ...session, resumes: session.resumes + 1 });
+    save(partWay ? { ...session, resumes: session.resumes + 1 } : { ...session, turns });
     setBegun(true);
   }
 
@@ -58,7 +58,7 @@ function Round({ session }: { session: Session }) {
       {!begun ? (
         <div className="py-6">
           <h1 className="text-4xl">Shape order</h1>
-          <ShapeOrderIntro clips={clips} partWay={partWay} onBegin={begin} />
+          <ShapeOrderIntro clips={clips} session={session} onBegin={begin} />
         </div>
       ) : (
         <ShapeOrderRound session={session} />
@@ -89,9 +89,13 @@ function StopForNow({ partWay, onStop }: { partWay: boolean; onStop: () => void 
   );
 }
 
-type IntroProps = { clips: ClipStatus; partWay: boolean; onBegin: () => void };
+type IntroProps = { clips: ClipStatus; session: Session; onBegin: (turns: RoundSize) => void };
 
-function ShapeOrderIntro({ clips, partWay, onBegin }: IntroProps) {
+/** Rough length of a round, from the reading time plus a few seconds to tap. */
+const minutes: Record<RoundSize, string> = { 4: "about 1 minute", 8: "about 2 minutes", 12: "about 3 minutes" };
+
+function ShapeOrderIntro({ clips, session, onBegin }: IntroProps) {
+  const partWay = session.trials.length > 0;
   return (
     <>
       <p className="my-5 text-xl">
@@ -107,21 +111,47 @@ function ShapeOrderIntro({ clips, partWay, onBegin }: IntroProps) {
         </p>
       )}
       {clips === "ready" && (
-        <p className="flex flex-wrap items-center gap-3">
-          <button type="button" className="btn btn-main min-w-40 text-xl" onClick={onBegin}>
-            {partWay ? "Carry on" : "Start"}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              unlockAudio();
-              playCheck();
-            }}
-          >
-            Check the sound
-          </button>
-        </p>
+        <>
+          {partWay ? (
+            <button
+              type="button"
+              className="btn btn-main min-w-40 text-xl"
+              onClick={() => onBegin(session.turns)}
+            >
+              Carry on
+            </button>
+          ) : (
+            <fieldset>
+              <legend className="font-semibold">How many turns?</legend>
+              <p className="mb-3 text-soft">4 is a quick look. It takes 8 or 12 to show a difference.</p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {ROUND_SIZES.map((turns) => (
+                  <button
+                    key={turns}
+                    type="button"
+                    className="btn btn-main flex-col py-2 leading-tight"
+                    onClick={() => onBegin(turns)}
+                  >
+                    <span className="text-xl">{`${turns} turns`}</span>
+                    <span className="text-sm font-normal">{minutes[turns]}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <p className="mt-4">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                unlockAudio();
+                playCheck();
+              }}
+            >
+              Check the sound
+            </button>
+          </p>
+        </>
       )}
     </>
   );
@@ -144,60 +174,15 @@ function useInterruptions() {
   };
 }
 
-/** One plain turn and one read aloud, so both kinds are familiar before anything counts. */
-const SHAPE_ORDER_PRACTICE = [
-  { shapes: [6, 0, 2], aloud: false },
-  { shapes: [4, 1, 7], aloud: true },
-];
-
 function ShapeOrderRound({ session }: { session: Session }) {
   const takeInterrupted = useInterruptions();
-  const [practice, setPractice] = useState(session.trials.length === 0 ? 0 : null);
-  const [practiceResult, setPracticeResult] = useState<boolean | null>(null);
-
-  if (practice !== null) {
-    const turn = SHAPE_ORDER_PRACTICE[practice];
-    if (practiceResult === null) {
-      return (
-        <>
-          <p className="text-soft">{`Practice ${practice + 1} of 2. Practice isn’t saved.`}</p>
-          <ShapeOrderTurn
-            key={practice}
-            {...turn}
-            onAnswer={(answer) => setPracticeResult(isInOrder(turn.shapes, answer))}
-          />
-        </>
-      );
-    }
-    const last = practice === SHAPE_ORDER_PRACTICE.length - 1;
-    return (
-      <div className="py-10">
-        <p role="status" className="font-display text-3xl font-bold">
-          {practiceResult ? "That’s it!" : `Not quite. It was: ${shapeList(turn.shapes)}.`}
-        </p>
-        <button
-          type="button"
-          autoFocus
-          className="btn btn-main mt-6"
-          onClick={() => {
-            takeInterrupted();
-            setPracticeResult(null);
-            setPractice(last ? null : practice + 1);
-          }}
-        >
-          {last ? "Begin" : "Next practice"}
-        </button>
-      </div>
-    );
-  }
-
   const item = nextTurn(session);
   if (!item) {
     return <FeltQuestion onAnswer={(felt) => save(finishShapeOrder(session, felt, Date.now()))} />;
   }
   return (
     <>
-      <p className="text-center text-soft">{`${session.trials.length + 1} of ${TURNS}`}</p>
+      <p className="text-center text-soft">{`${session.trials.length + 1} of ${session.turns}`}</p>
       <ShapeOrderTurn
         key={`${session.trials.length}-${session.resumes}`}
         {...item}

@@ -45,7 +45,7 @@ Shape order result, so a doorbell during one turn doesn't decide the answer.
 | Person | Wants | Gets |
 |---|---|---|
 | **The helper:** a parent or tutor working one-to-one with someone | To know whether something they could do tomorrow, such as reading directions aloud, is worth doing | One plain comparison, with every answer open to check |
-| **The learner:** roughly 8 to 14 | Something short that doesn't feel like a test, and a say in the result | About five minutes, no visible clock or score, and their opinion recorded next to the counts |
+| **The learner:** roughly 8 to 14 | Something short that doesn't feel like a test, and a say in the result | 1 to 3 minutes (4, 8, or 12 turns), no visible clock or score, and their opinion recorded next to the counts |
 
 Two more people shape the details without getting features of their own:
 

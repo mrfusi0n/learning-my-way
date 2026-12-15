@@ -28,7 +28,7 @@ function explanation(result: Verdict, { aloud, plain }: { aloud: Count; plain: C
     case "close":
       return `The gap is less than half the turns, so this round doesn’t show that reading aloud makes a difference. That’s a common and useful answer. With ${sample}, another round on a different day would make it clearer.`;
     case "too-few":
-      return `Each way needs at least ${MIN_COUNTED} answers that count before the two are compared. Play a full round to get a result.`;
+      return `Each way needs at least ${MIN_COUNTED} answers that count before the two are compared. A round of 8 or 12 turns can show a difference.`;
   }
 }
 
