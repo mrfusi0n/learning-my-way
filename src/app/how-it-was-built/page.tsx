@@ -10,7 +10,7 @@ type Point = [term: string, text: string];
 const decisions: Point[] = [
   [
     "It tests a support, not a kind of learner",
-    "Two Ways asks whether one change, reading directions aloud, helps one person. It never says “visual learner” or “auditory learner.” Matching teaching to a learning style isn’t supported by research, and the app’s name makes that mistake easy to read into it.",
+    "Shape order asks whether one change, reading directions aloud, helps one person. It never says “visual learner” or “auditory learner.” Matching teaching to a learning style isn’t supported by research, and the app’s name makes that mistake easy to read into it.",
   ],
   [
     "Both ways get the same turns",
@@ -56,7 +56,7 @@ const leftOut: Point[] = [
     "A result says what happened on one day. It’s a reason to try a support, not proof that it works.",
   ],
   [
-    "Full screen reader support for Two Ways",
+    "Full screen reader support for Shape order",
     "The buttons are labeled, but a screen reader would read every turn aloud, leaving nothing to compare.",
   ],
   [

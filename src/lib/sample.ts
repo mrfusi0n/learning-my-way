@@ -3,17 +3,17 @@ import type { Data, Player, Session } from "./model";
 import { seeded } from "./random";
 import {
   answerFact,
-  answerTwoWays,
-  finishTwoWays,
+  answerShapeOrder,
+  finishShapeOrder,
   reviewTrial,
   startFacts,
-  startTwoWays,
+  startShapeOrder,
   withoutPlayer,
 } from "./session";
-import { nextTurn } from "./twoways";
+import { nextTurn } from "./shape-order";
 
 export const SAMPLE_PLAYER_ID = "sample";
-export const SAMPLE_SESSION_ID = "sample-twoways";
+export const SAMPLE_SESSION_ID = "sample-shape-order";
 const DAY = 86_400_000;
 
 /**
@@ -47,22 +47,22 @@ export function withSample(data: Data, now: number): Data {
   }
 
   const startedAt = now - DAY;
-  let twoWays = startTwoWays(player, { id: SAMPLE_SESSION_ID, now: startedAt, seed: 5 });
+  let shapeOrder = startShapeOrder(player, { id: SAMPLE_SESSION_ID, now: startedAt, seed: 5 });
   const seen = { aloud: 0, plain: 0 };
-  for (let item = nextTurn(twoWays); item; item = nextTurn(twoWays)) {
+  for (let item = nextTurn(shapeOrder); item; item = nextTurn(shapeOrder)) {
     // Read aloud: all right except the fourth, when the doorbell rang. Without: only the two shortest.
     const n = item.aloud ? seen.aloud++ : seen.plain++;
     const right = item.aloud ? n !== 3 : n < 2;
     const [first, second, ...rest] = item.shapes;
-    twoWays = answerTwoWays(twoWays, item, right ? item.shapes : [second, first, ...rest], {
+    shapeOrder = answerShapeOrder(shapeOrder, item, right ? item.shapes : [second, first, ...rest], {
       ms: Math.round(item.shapes.length * 700 + random() * 1500),
       interrupted: item.aloud && n === 3,
     });
   }
-  twoWays = finishTwoWays(twoWays, "aloud", startedAt + 300_000);
-  const doorbell = twoWays.trials.findIndex((trial) => trial.interrupted);
+  shapeOrder = finishShapeOrder(shapeOrder, "aloud", startedAt + 300_000);
+  const doorbell = shapeOrder.trials.findIndex((trial) => trial.interrupted);
   sessions.push({
-    ...reviewTrial(twoWays, doorbell, "skip", "Interrupted: the doorbell rang", startedAt + 400_000),
+    ...reviewTrial(shapeOrder, doorbell, "skip", "Interrupted: the doorbell rang", startedAt + 400_000),
     note: "Said the shapes under their breath on the quiet turns.",
   });
 

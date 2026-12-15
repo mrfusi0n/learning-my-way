@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Player, TwoWaysSession } from "./model";
-import { answerTwoWays, finishTwoWays, reviewTrial, startTwoWays } from "./session";
+import type { Player, ShapeOrderSession } from "./model";
+import { answerShapeOrder, finishShapeOrder, reviewTrial, startShapeOrder } from "./session";
 import {
   counts,
   isInOrder,
@@ -9,18 +9,18 @@ import {
   TURNS,
   turnPlan,
   verdict,
-} from "./twoways";
+} from "./shape-order";
 
 const player: Player = { id: "p", name: "P", quickMs: 6000 };
 const timing = { ms: 1000, interrupted: false };
-const start = (seed = 42) => startTwoWays(player, { id: "s", now: 1, seed });
+const start = (seed = 42) => startShapeOrder(player, { id: "s", now: 1, seed });
 
 /** Plays every turn. `right` decides, from the turn's way, whether it's answered correctly. */
-function play(right: (aloud: boolean, turn: number) => boolean, seed = 42): TwoWaysSession {
+function play(right: (aloud: boolean, turn: number) => boolean, seed = 42): ShapeOrderSession {
   let session = start(seed);
   for (let item = nextTurn(session); item; item = nextTurn(session)) {
     const answer = right(item.aloud, session.trials.length) ? item.shapes : [...item.shapes].reverse();
-    session = answerTwoWays(session, item, answer, timing);
+    session = answerShapeOrder(session, item, answer, timing);
   }
   return session;
 }
@@ -59,7 +59,7 @@ describe("turns", () => {
     const session = play(() => true);
     expect(nextTurn(session)).toBeNull();
     expect(session.endedAt).toBeNull();
-    expect(finishTwoWays(session, "same", 5)).toMatchObject({ felt: "same", endedAt: 5 });
+    expect(finishShapeOrder(session, "same", 5)).toMatchObject({ felt: "same", endedAt: 5 });
   });
 });
 

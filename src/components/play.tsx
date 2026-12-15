@@ -4,15 +4,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { nextFact, operations } from "@/lib/facts";
-import type { FactsSession, Felt, Session, TwoWaysSession } from "@/lib/model";
-import { answerFact, answerTwoWays, finishTwoWays, withSession } from "@/lib/session";
+import type { FactsSession, Felt, Session, ShapeOrderSession } from "@/lib/model";
+import { answerFact, answerShapeOrder, finishShapeOrder, withSession } from "@/lib/session";
 import { update, useStore } from "@/lib/store";
-import { isInOrder, nextTurn, TURNS } from "@/lib/twoways";
+import { isInOrder, nextTurn, TURNS } from "@/lib/shape-order";
 import { FactTurn } from "./fact-turn";
 import { Missing } from "./missing";
 import { type ClipStatus, playCheck, unlockAudio, useClips } from "./clips";
 import { shapeList } from "./shapes";
-import { TwoWaysTurn } from "./two-ways-turn";
+import { ShapeOrderTurn } from "./shape-order-turn";
 
 const save = (session: Session) => update((data) => withSession(data, session));
 
@@ -31,7 +31,7 @@ function Round({ session }: { session: Session }) {
   const partWay = session.trials.length > 0;
 
   function begin() {
-    if (session.activity === "twoways") unlockAudio();
+    if (session.activity === "shape-order") unlockAudio();
     if (partWay) save({ ...session, resumes: session.resumes + 1 });
     setBegun(true);
   }
@@ -60,10 +60,10 @@ function Round({ session }: { session: Session }) {
       {!begun ? (
         <div className="py-6">
           <h1 className="text-4xl">
-            {session.activity === "twoways" ? "Two Ways" : operations[session.op].name}
+            {session.activity === "shape-order" ? "Shape order" : operations[session.op].name}
           </h1>
-          {session.activity === "twoways" ? (
-            <TwoWaysIntro clips={clips} partWay={partWay} onBegin={begin} />
+          {session.activity === "shape-order" ? (
+            <ShapeOrderIntro clips={clips} partWay={partWay} onBegin={begin} />
           ) : (
             <>
               <p className="my-5 text-xl">
@@ -76,8 +76,8 @@ function Round({ session }: { session: Session }) {
             </>
           )}
         </div>
-      ) : session.activity === "twoways" ? (
-        <TwoWaysRound session={session} />
+      ) : session.activity === "shape-order" ? (
+        <ShapeOrderRound session={session} />
       ) : (
         <FactsRound session={session} />
       )}
@@ -90,7 +90,7 @@ function Round({ session }: { session: Session }) {
 
 type IntroProps = { clips: ClipStatus; partWay: boolean; onBegin: () => void };
 
-function TwoWaysIntro({ clips, partWay, onBegin }: IntroProps) {
+function ShapeOrderIntro({ clips, partWay, onBegin }: IntroProps) {
   return (
     <>
       <p className="my-5 text-xl">
@@ -144,23 +144,23 @@ function useInterruptions() {
 }
 
 /** One plain turn and one read aloud, so both kinds are familiar before anything counts. */
-const TWO_WAYS_PRACTICE = [
+const SHAPE_ORDER_PRACTICE = [
   { shapes: [6, 0, 2], aloud: false },
   { shapes: [4, 1, 7], aloud: true },
 ];
 
-function TwoWaysRound({ session }: { session: TwoWaysSession }) {
+function ShapeOrderRound({ session }: { session: ShapeOrderSession }) {
   const takeInterrupted = useInterruptions();
   const [practice, setPractice] = useState(session.trials.length === 0 ? 0 : null);
   const [practiceResult, setPracticeResult] = useState<boolean | null>(null);
 
   if (practice !== null) {
-    const turn = TWO_WAYS_PRACTICE[practice];
+    const turn = SHAPE_ORDER_PRACTICE[practice];
     if (practiceResult === null) {
       return (
         <>
           <p className="text-soft">{`Practice ${practice + 1} of 2. Practice isn’t saved.`}</p>
-          <TwoWaysTurn
+          <ShapeOrderTurn
             key={practice}
             {...turn}
             onAnswer={(answer) => setPracticeResult(isInOrder(turn.shapes, answer))}
@@ -168,7 +168,7 @@ function TwoWaysRound({ session }: { session: TwoWaysSession }) {
         </>
       );
     }
-    const last = practice === TWO_WAYS_PRACTICE.length - 1;
+    const last = practice === SHAPE_ORDER_PRACTICE.length - 1;
     return (
       <div className="py-10">
         <p role="status" className="font-display text-3xl font-bold">
@@ -192,16 +192,16 @@ function TwoWaysRound({ session }: { session: TwoWaysSession }) {
 
   const item = nextTurn(session);
   if (!item) {
-    return <FeltQuestion onAnswer={(felt) => save(finishTwoWays(session, felt, Date.now()))} />;
+    return <FeltQuestion onAnswer={(felt) => save(finishShapeOrder(session, felt, Date.now()))} />;
   }
   return (
     <>
       <p className="text-center text-soft">{`${session.trials.length + 1} of ${TURNS}`}</p>
-      <TwoWaysTurn
+      <ShapeOrderTurn
         key={`${session.trials.length}-${session.resumes}`}
         {...item}
         onAnswer={(answer, ms) =>
-          save(answerTwoWays(session, item, answer, { ms, interrupted: takeInterrupted() }))
+          save(answerShapeOrder(session, item, answer, { ms, interrupted: takeInterrupted() }))
         }
       />
     </>

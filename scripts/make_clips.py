@@ -1,5 +1,5 @@
 """
-Makes the spoken directions for Two Ways, once, ahead of time.
+Makes the spoken directions for Shape order, once, ahead of time.
 
 The app stitches these clips together: "Tap these in order:", then one clip per
 shape. Each shape has two forms, one for the middle of the list and one, with a

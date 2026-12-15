@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { shuffled } from "@/lib/random";
-import { isInOrder, SHAPE_COUNT } from "@/lib/twoways";
+import { isInOrder, SHAPE_COUNT } from "@/lib/shape-order";
 import { ShapeBoard } from "./board";
 import { SampleButton } from "./sample-button";
 import { unlockAudio, useClips } from "./clips";
-import { TwoWaysTurn } from "./two-ways-turn";
+import { ShapeOrderTurn } from "./shape-order-turn";
 
 type Turn = { shapes: number[]; aloud: boolean };
 
@@ -37,7 +37,7 @@ export function TryIt() {
         <p className="mb-2 text-soft">
           {`Turn ${results.length + 1} of ${turns.length}: ${current.aloud ? "read aloud" : "not read aloud"}`}
         </p>
-        <TwoWaysTurn
+        <ShapeOrderTurn
           key={`${run}-${results.length}`}
           {...current}
           onAnswer={(answer) => setResults([...results, isInOrder(current.shapes, answer)])}

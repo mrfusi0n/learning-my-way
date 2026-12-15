@@ -4,11 +4,11 @@ import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import HowPage from "@/app/how-it-was-built/page";
 import HomePage from "@/app/page";
 import { nextFact, solve } from "@/lib/facts";
-import { emptyData, type FactsSession, type TwoWaysSession } from "@/lib/model";
+import { emptyData, type FactsSession, type ShapeOrderSession } from "@/lib/model";
 import { SAMPLE_SESSION_ID, withSample } from "@/lib/sample";
-import { answerTwoWays, startFacts, startTwoWays } from "@/lib/session";
+import { answerShapeOrder, startFacts, startShapeOrder } from "@/lib/session";
 import { getSnapshot, reload, update } from "@/lib/store";
-import { nextTurn, TURNS } from "@/lib/twoways";
+import { nextTurn, TURNS } from "@/lib/shape-order";
 import { loadClips } from "./clips";
 import { Play } from "./play";
 import { Review } from "./review";
@@ -79,9 +79,9 @@ const clipsFor = (list: number[]) => [
   }),
 ];
 
-it("plays Two Ways from practice to the learner’s say", () => {
+it("plays Shape order from practice to the learner’s say", () => {
   vi.useFakeTimers();
-  update(() => ({ ...emptyData, players: [player], sessions: [startTwoWays(player, start)] }));
+  update(() => ({ ...emptyData, players: [player], sessions: [startShapeOrder(player, start)] }));
   render(<Play />);
   click("Start");
   followDirections();
@@ -95,7 +95,7 @@ it("plays Two Ways from practice to the learner’s say", () => {
   audio.played = [];
   const aloud: string[] = [];
   for (let turn = 0; turn < TURNS; turn++) {
-    const item = nextTurn(saved() as TwoWaysSession)!;
+    const item = nextTurn(saved() as ShapeOrderSession)!;
     const shown = followDirections({ wrong: !item.aloud });
     expect(shown).toEqual(item.shapes);
     if (item.aloud) aloud.push(...clipsFor(shown));
@@ -105,29 +105,29 @@ it("plays Two Ways from practice to the learner’s say", () => {
   click("When it was read aloud");
   expect(screen.getByRole("heading", { name: "All done" })).toBeInTheDocument();
   expect(saved()).toMatchObject({ felt: "aloud", endedAt: expect.any(Number) });
-  const marks = saved().trials.map((t) => [(t as TwoWaysSession["trials"][0]).item.aloud, t.auto]);
+  const marks = saved().trials.map((t) => [(t as ShapeOrderSession["trials"][0]).item.aloud, t.auto]);
   expect(marks.filter(([, auto]) => auto === "correct").every(([isAloud]) => isAloud)).toBe(true);
 });
 
 it("saves “I don’t remember” as a miss, with what was tapped", () => {
   vi.useFakeTimers();
-  const begun = { ...startTwoWays(player, start), resumes: 0 };
+  const begun = { ...startShapeOrder(player, start), resumes: 0 };
   const first = nextTurn(begun)!;
-  const answered = answerTwoWays(begun, first, first.shapes, { ms: 900, interrupted: false });
+  const answered = answerShapeOrder(begun, first, first.shapes, { ms: 900, interrupted: false });
   update(() => ({ ...emptyData, players: [player], sessions: [answered] }));
   render(<Play />);
   click("Carry on");
   wait(11_000);
-  const item = nextTurn(saved() as TwoWaysSession)!;
+  const item = nextTurn(saved() as ShapeOrderSession)!;
   click(shapes[item.shapes[0]].name);
   click("I don’t remember");
   expect(saved().trials[1]).toMatchObject({ answer: [item.shapes[0]], auto: "incorrect" });
 });
 
 it("picks up an unfinished round with fresh shapes of the same kind", () => {
-  const begun = startTwoWays(player, start);
+  const begun = startShapeOrder(player, start);
   const first = nextTurn(begun)!;
-  const session = answerTwoWays(begun, first, first.shapes, { ms: 900, interrupted: false });
+  const session = answerShapeOrder(begun, first, first.shapes, { ms: 900, interrupted: false });
   update(() => ({ ...emptyData, players: [player], sessions: [session] }));
   render(<Play />);
   click("Carry on");
@@ -166,7 +166,7 @@ it("shows the result, and a reviewer’s correction flows into it", () => {
   expect(screen.getByText("2 of 6")).toBeInTheDocument();
   expect(screen.getByText("Sample person said reading aloud felt easier.")).toBeInTheDocument();
 
-  const trials = (getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID) as TwoWaysSession).trials;
+  const trials = (getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID) as ShapeOrderSession).trials;
   const missed = trials.findIndex((t) => !t.item.aloud && t.auto === "incorrect");
   click(`Change mark for answer ${missed + 1}`);
   const form = within(screen.getByRole("button", { name: "Save" }).closest("form")!);
@@ -185,7 +185,7 @@ it("saves the helper’s note without changing the result", () => {
   fireEvent.change(screen.getByLabelText("Your note (optional)"), { target: { value: "Tired today" } });
   click("Save note");
   expect(screen.getByText("Saved")).toBeInTheDocument();
-  const session = getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID) as TwoWaysSession;
+  const session = getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID) as ShapeOrderSession;
   expect(session.note).toBe("Tired today");
   expect(screen.getByText("5 of 5")).toBeInTheDocument();
 });
@@ -194,7 +194,7 @@ it("adds a person and starts a round for them", () => {
   render(<RoundsHome />);
   fireEvent.change(screen.getByLabelText(/Add a person/), { target: { value: "Robin" } });
   click("Add");
-  click("Start Two Ways");
+  click("Start shapes");
   expect(nav.push).toHaveBeenCalledWith(`/rounds/play?id=${saved().id}`);
 });
 
@@ -207,8 +207,8 @@ it.each([
   ["home", HomePage, ""],
   ["how it was built", HowPage, ""],
   ["rounds", RoundsHome, ""],
-  ["Two Ways review", Review, SAMPLE_SESSION_ID],
-  ["Two Ways start", Play, SAMPLE_SESSION_ID],
+  ["Shape order review", Review, SAMPLE_SESSION_ID],
+  ["Shape order start", Play, SAMPLE_SESSION_ID],
   ["math review", Review, "sample-facts-11"],
 ])("has no detectable accessibility mistakes: %s", async (_name, Page, id) => {
   update(() => withSample(emptyData, Date.now()));

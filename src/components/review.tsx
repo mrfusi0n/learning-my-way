@@ -10,7 +10,7 @@ import { useStore } from "@/lib/store";
 import { Correction } from "./correction";
 import { FactGrid } from "./fact-grid";
 import { Missing } from "./missing";
-import { TwoWaysAnswer, TwoWaysResult } from "./two-ways-result";
+import { ShapeOrderAnswer, ShapeOrderResult } from "./shape-order-result";
 
 export function Review() {
   const id = useSearchParams().get("id");
@@ -26,7 +26,7 @@ function SessionReview(props: { session: Session; player: Player; sessions: Sess
   const { session, player, sessions } = props;
   const { right, counted } = tally(session.trials);
   const date = new Date(session.startedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
-  const title = session.activity === "twoways" ? "Two Ways" : operations[session.op].name;
+  const title = session.activity === "shape-order" ? "Shape order" : operations[session.op].name;
 
   return (
     <>
@@ -44,8 +44,8 @@ function SessionReview(props: { session: Session; player: Player; sessions: Sess
         </p>
       )}
 
-      {session.activity === "twoways" ? (
-        <TwoWaysResult session={session} player={player} />
+      {session.activity === "shape-order" ? (
+        <ShapeOrderResult session={session} player={player} />
       ) : (
         <section className="my-8">
           <h2 className="text-2xl">{`${right} of ${counted} right this round`}</h2>
@@ -77,8 +77,8 @@ function TrialRow({ index, session }: { index: number; session: Session }) {
   const color = { correct: "text-good", incorrect: "text-bad", skip: "text-soft" }[mark];
   return (
     <li className="grid gap-x-6 gap-y-2 border-b border-line py-4 sm:grid-cols-[1fr_9rem_7rem]">
-      {session.activity === "twoways" ? (
-        <TwoWaysAnswer trial={session.trials[index]} />
+      {session.activity === "shape-order" ? (
+        <ShapeOrderAnswer trial={session.trials[index]} />
       ) : (
         <p className="text-xl">
           <strong className="font-display">{question(session.trials[index].item)}</strong>

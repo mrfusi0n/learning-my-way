@@ -2,10 +2,10 @@
 
 import { type FormEvent, useState } from "react";
 import { finalMark, markNames } from "@/lib/marks";
-import type { Felt, Mark, Player, TwoWaysSession, TwoWaysTrial } from "@/lib/model";
+import type { Felt, Mark, Player, ShapeOrderSession, ShapeOrderTrial } from "@/lib/model";
 import { withSession } from "@/lib/session";
 import { update } from "@/lib/store";
-import { type Count, counts, MIN_COUNTED, type Verdict, verdict } from "@/lib/twoways";
+import { type Count, counts, MIN_COUNTED, type Verdict, verdict } from "@/lib/shape-order";
 import { Shape, shapeList, shapes } from "./shapes";
 
 const headlines: Record<Verdict, string> = {
@@ -34,7 +34,7 @@ const feltSentences: Record<Felt | "none", string> = {
 };
 
 /** The two counts side by side, what the learner said, and the helper's note. */
-export function TwoWaysResult({ session, player }: { session: TwoWaysSession; player: Player }) {
+export function ShapeOrderResult({ session, player }: { session: ShapeOrderSession; player: Player }) {
   const both = counts(session);
   const result = verdict(both);
   return (
@@ -57,7 +57,7 @@ export function TwoWaysResult({ session, player }: { session: TwoWaysSession; pl
 
 const symbols: Record<Mark, string> = { correct: "✓", incorrect: "✗", skip: "–" };
 
-function Way({ label, count, trials }: { label: string; count: Count; trials: TwoWaysTrial[] }) {
+function Way({ label, count, trials }: { label: string; count: Count; trials: ShapeOrderTrial[] }) {
   return (
     <div className="rounded-2xl border-2 border-ink p-4">
       <h3 className="text-lg">{label}</h3>
@@ -73,7 +73,7 @@ function Way({ label, count, trials }: { label: string; count: Count; trials: Tw
   );
 }
 
-function HelperNote({ session }: { session: TwoWaysSession }) {
+function HelperNote({ session }: { session: ShapeOrderSession }) {
   const [saved, setSaved] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -112,7 +112,7 @@ function HelperNote({ session }: { session: TwoWaysSession }) {
 }
 
 /** One turn in the list of answers: which way, what was asked, and what was tapped. */
-export function TwoWaysAnswer({ trial }: { trial: TwoWaysTrial }) {
+export function ShapeOrderAnswer({ trial }: { trial: ShapeOrderTrial }) {
   const { shapes: asked, aloud } = trial.item;
   const stopped = trial.answer.length < asked.length;
   return (

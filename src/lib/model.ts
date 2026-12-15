@@ -38,7 +38,7 @@ const factSchema = z.object({
 });
 export type Fact = z.infer<typeof factSchema>;
 
-const twoWaysTrialSchema = z.object({
+const shapeOrderTrialSchema = z.object({
   ...trialFields,
   /** The shapes to tap in order, and whether the directions were also read aloud. */
   item: z.object({ shapes: z.array(shape).min(2).max(7), aloud: z.boolean() }),
@@ -61,14 +61,14 @@ const sessionFields = {
   resumes: z.number().int().nonnegative(),
 };
 
-/** Which way the learner said felt easier, asked at the end of a Two Ways round. */
+/** Which way the learner said felt easier, asked at the end of a Shape order round. */
 export const feltSchema = z.enum(["aloud", "plain", "same", "unsure"]);
 export type Felt = z.infer<typeof feltSchema>;
 
-const twoWaysSessionSchema = z.object({
+const shapeOrderSessionSchema = z.object({
   ...sessionFields,
-  activity: z.literal("twoways"),
-  trials: z.array(twoWaysTrialSchema),
+  activity: z.literal("shape-order"),
+  trials: z.array(shapeOrderTrialSchema),
   /** Null until the learner answers, or if they stopped before the question. */
   felt: feltSchema.nullable(),
   /** The helper's own words about what they saw. Never changes the result. */
@@ -83,7 +83,7 @@ const factsSessionSchema = z.object({
   trials: z.array(factTrialSchema),
 });
 const sessionSchema = z.discriminatedUnion("activity", [
-  twoWaysSessionSchema,
+  shapeOrderSessionSchema,
   factsSessionSchema,
 ]);
 
@@ -100,10 +100,10 @@ export const dataSchema = z.object({
   sessions: z.array(sessionSchema),
 });
 
-export type TwoWaysTrial = z.infer<typeof twoWaysTrialSchema>;
+export type ShapeOrderTrial = z.infer<typeof shapeOrderTrialSchema>;
 export type FactTrial = z.infer<typeof factTrialSchema>;
-export type Trial = TwoWaysTrial | FactTrial;
-export type TwoWaysSession = z.infer<typeof twoWaysSessionSchema>;
+export type Trial = ShapeOrderTrial | FactTrial;
+export type ShapeOrderSession = z.infer<typeof shapeOrderSessionSchema>;
 export type FactsSession = z.infer<typeof factsSessionSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 export type Player = z.infer<typeof playerSchema>;

@@ -1,7 +1,7 @@
 # Plan
 
 **Status: steps 2 to 5 built, 2026-12-15, for review. Step 1 (putting the site online) is not done.**
-The app now has Two Ways and Math facts, and a review screen. Backtrack is gone.
+The app now has Shape order and Math facts, and a review screen. Backtrack is gone.
 
 ## The idea
 
@@ -10,7 +10,7 @@ smaller question that a family or tutor can act on: **does this one change help 
 
 It does that with two features, and no more.
 
-### 1. Two Ways (new)
+### 1. Shape order (new)
 
 The learner follows short directions on the shape board: "Tap the star, then the circle, then the
 square." Half the turns are plain: the directions show briefly, then disappear. The other half add one
@@ -38,7 +38,7 @@ Rules that keep it honest:
 
 Someone who knows the learner goes through every answer, sees what happened, and can correct the
 automatic mark with a reason. The automatic mark always stays visible. Corrections flow through to the
-Two Ways result, so a doorbell during one turn doesn't decide the answer.
+Shape order result, so a doorbell during one turn doesn't decide the answer.
 
 ## Who it's for
 
@@ -56,7 +56,7 @@ Two more people shape the details without getting features of their own:
 
 ## What happens to the current activities
 
-- **Backtrack** is replaced by Two Ways, which reuses its board, timing, and reload protection.
+- **Backtrack** is replaced by Shape order, which reuses its board, timing, and reload protection.
   Remembering shapes backwards is a common kind of test and gives a helper nothing to act on.
 - **Math facts** stays as it is. It's finished and useful, but it isn't the headline and gets no new work.
 
@@ -65,12 +65,12 @@ Two more people shape the details without getting features of their own:
 Each step leaves the site working and fit to show.
 
 1. Put the current site online.
-2. Two Ways rules in `src/lib`, with tests: matched, mixed turns; marking; when a difference is called.
-3. The Two Ways screen, replacing the Backtrack try-it on the home page.
+2. Shape order rules in `src/lib`, with tests: matched, mixed turns; marking; when a difference is called.
+3. The Shape order screen, replacing the Backtrack try-it on the home page.
 4. The result and review, with a sample person for visitors who don't want to play.
 5. Remove Backtrack. Update "How it was built" and the README. Check on a phone and with a keyboard.
 
-**Done means** a stranger can go from the home page to a Two Ways result in three minutes on a phone.
+**Done means** a stranger can go from the home page to a Shape order result in three minutes on a phone.
 Then stop.
 
 ## Later, maybe
@@ -83,7 +83,7 @@ Mentioned in one short list on "How it was built." No empty screens or disabled 
 
 ## Open questions
 
-1. Is Two Ways the right main idea, and should it replace Backtrack?
+1. Is Shape order the right main idea, and should it replace Backtrack?
 2. Is reading aloud the right first support? It's a familiar accommodation and easy to explain.
 3. Browser speech or recorded clips? Browser speech takes less work, but voices vary and some send text
    to a server, which would break "nothing leaves the browser." Suggested: use only voices that run on

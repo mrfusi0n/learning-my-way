@@ -1,5 +1,5 @@
 import { tally } from "./marks";
-import type { TwoWaysSession } from "./model";
+import type { ShapeOrderSession } from "./model";
 import { seeded, shuffled } from "./random";
 
 export const SHAPE_COUNT = 8;
@@ -42,7 +42,7 @@ export function turnPlan(seed: number): Turn[] {
  * than a second look at the same one.
  */
 export function nextTurn(
-  session: Pick<TwoWaysSession, "seed" | "resumes" | "trials">,
+  session: Pick<ShapeOrderSession, "seed" | "resumes" | "trials">,
 ): { shapes: number[]; aloud: boolean } | null {
   const turn = turnPlan(session.seed)[session.trials.length];
   if (!turn) return null;
@@ -58,7 +58,7 @@ export function isInOrder(shapes: readonly number[], answer: readonly number[]):
 export type Count = { right: number; counted: number };
 
 /** Right answers and answers that count, for each way, after any corrections. */
-export function counts(session: Pick<TwoWaysSession, "trials">): { aloud: Count; plain: Count } {
+export function counts(session: Pick<ShapeOrderSession, "trials">): { aloud: Count; plain: Count } {
   return {
     aloud: tally(session.trials.filter((trial) => trial.item.aloud)),
     plain: tally(session.trials.filter((trial) => !trial.item.aloud)),

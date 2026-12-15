@@ -1,4 +1,4 @@
-import { isInOrder } from "./twoways";
+import { isInOrder } from "./shape-order";
 import { buildDeck, nextFact, solve, trialsByFact } from "./facts";
 import type {
   Data,
@@ -10,7 +10,7 @@ import type {
   Player,
   Session,
   Trial,
-  TwoWaysSession,
+  ShapeOrderSession,
 } from "./model";
 
 type Start = { id: string; now: number; seed: number };
@@ -25,8 +25,8 @@ const opened = (player: Player, { id, now, seed }: Start) => ({
   resumes: 0,
 });
 
-export function startTwoWays(player: Player, start: Start): TwoWaysSession {
-  return { ...opened(player, start), activity: "twoways", trials: [], felt: null, note: "" };
+export function startShapeOrder(player: Player, start: Start): ShapeOrderSession {
+  return { ...opened(player, start), activity: "shape-order", trials: [], felt: null, note: "" };
 }
 
 export function startFacts(
@@ -42,18 +42,18 @@ export function startFacts(
 }
 
 /** The round stays open after the last turn, for the learner to say which way felt easier. */
-export function answerTwoWays(
-  session: TwoWaysSession,
+export function answerShapeOrder(
+  session: ShapeOrderSession,
   item: { shapes: number[]; aloud: boolean },
   answer: number[],
   { ms, interrupted }: Omit<Timing, "now">,
-): TwoWaysSession {
+): ShapeOrderSession {
   const auto = isInOrder(item.shapes, answer) ? "correct" : "incorrect";
   const trial = { item, answer, auto, ms, interrupted } as const;
   return { ...session, trials: [...session.trials, { ...trial, reviews: [] }] };
 }
 
-export function finishTwoWays(session: TwoWaysSession, felt: Felt | null, now: number): TwoWaysSession {
+export function finishShapeOrder(session: ShapeOrderSession, felt: Felt | null, now: number): ShapeOrderSession {
   return { ...session, felt, endedAt: now };
 }
 

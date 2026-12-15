@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { SAMPLE_SESSION_ID, withSample } from "@/lib/sample";
 import { update } from "@/lib/store";
 
-/** Adds the invented sample person and opens their Two Ways result. */
+/** Adds the invented sample person and opens their Shape order result. */
 export function SampleButton({ className, children }: { className: string; children: string }) {
   const router = useRouter();
   function open() {

@@ -18,7 +18,7 @@ type Props = {
 };
 
 /** One turn: read (and maybe hear) the directions, then tap the shapes. Give it a new `key` for each turn. */
-export function TwoWaysTurn({ shapes, aloud, onAnswer }: Props) {
+export function ShapeOrderTurn({ shapes, aloud, onAnswer }: Props) {
   const [phase, setPhase] = useState<"ready" | "showing" | "answering">("ready");
   const [tapped, setTapped] = useState<number[]>([]);
   const answerFrom = useRef(0);
