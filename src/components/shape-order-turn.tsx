@@ -78,7 +78,8 @@ export function ShapeOrderTurn({ shapes, aloud, onAnswer }: Props) {
           <p>{answering ? "Now tap them in order" : "Get ready…"}</p>
         )}
       </div>
-      <div ref={board}>
+      {/* Dimmed until the shapes can be tapped, so it's clear when to start. */}
+      <div ref={board} className={`[&_button]:transition-opacity ${answering ? "" : "[&_button]:opacity-40"}`}>
         <ShapeBoard onTap={answering ? tap : undefined} />
       </div>
       <div className="mt-3 flex min-h-11 flex-wrap items-center gap-x-6 gap-y-2">
