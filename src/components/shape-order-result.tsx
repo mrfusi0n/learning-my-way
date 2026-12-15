@@ -15,15 +15,22 @@ const headlines: Record<Verdict, string> = {
   "too-few": "Not enough answers to compare",
 };
 
-const explanations: Record<Verdict, string> = {
-  aloud:
-    "The gap is at least half the turns, the line this app uses to call a difference. Six turns each way is still a small sample, so try another round on a different day before changing anything.",
-  plain:
-    "The gap is at least half the turns, the line this app uses to call a difference. Six turns each way is still a small sample, so try another round on a different day before changing anything.",
-  close:
-    "The gap is less than half the turns, so this round doesn’t show that reading aloud makes a difference. That’s a common and useful answer. Another round on a different day would make it clearer.",
-  "too-few": `Each way needs at least ${MIN_COUNTED} answers that count before the two are compared. Play a full round to get a result.`,
-};
+/** Worded from the counts, so it stays true when a reviewer sets an answer aside. */
+function explanation(result: Verdict, { aloud, plain }: { aloud: Count; plain: Count }): string {
+  const sample =
+    aloud.counted === plain.counted
+      ? `${aloud.counted} answers each way`
+      : `${aloud.counted} answers with reading aloud and ${plain.counted} without`;
+  switch (result) {
+    case "aloud":
+    case "plain":
+      return `The gap is at least half the turns, the line this app uses to call a difference. That’s ${sample}, still a small sample, so try another round on a different day before changing anything.`;
+    case "close":
+      return `The gap is less than half the turns, so this round doesn’t show that reading aloud makes a difference. That’s a common and useful answer. With ${sample}, another round on a different day would make it clearer.`;
+    case "too-few":
+      return `Each way needs at least ${MIN_COUNTED} answers that count before the two are compared. Play a full round to get a result.`;
+  }
+}
 
 const feltSentences: Record<Felt | "none", string> = {
   aloud: "said reading aloud felt easier.",
@@ -45,7 +52,7 @@ export function ShapeOrderResult({ session, player }: { session: ShapeOrderSessi
         <Way label="Without" count={both.plain} trials={session.trials.filter((t) => !t.item.aloud)} />
       </div>
       <p className="mt-5 text-xl">{`${player.name} ${feltSentences[session.felt ?? "none"]}`}</p>
-      <p className="mt-3 max-w-prose">{explanations[result]}</p>
+      <p className="mt-3 max-w-prose">{explanation(result, both)}</p>
       <p className="mt-3 max-w-prose text-soft">
         This tests one support for one person. It doesn’t say what kind of learner anyone is, and it
         isn’t a diagnosis.

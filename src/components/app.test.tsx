@@ -195,6 +195,8 @@ it("shows the result, and a reviewer’s correction flows into it", () => {
   render(<Review />);
   expect(screen.getByRole("heading", { name: "Went better with reading aloud this time" })).toBeInTheDocument();
   expect(screen.getByText("5 of 5")).toBeInTheDocument();
+  // The doorbell turn was set aside, and the explanation says so in its numbers.
+  expect(screen.getByText(/5 answers with reading aloud and 6 without/)).toBeInTheDocument();
   expect(screen.getByText("2 of 6")).toBeInTheDocument();
   expect(screen.getByText("Sample person said reading aloud felt easier.")).toBeInTheDocument();
 
