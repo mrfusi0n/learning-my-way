@@ -1,7 +1,7 @@
 # Plan
 
 **Status: steps 2 to 5 built, 2026-12-15, for review. Step 1 (putting the site online) is not done.**
-The app now has Shape order and Math facts, and a review screen. Backtrack is gone.
+The app is Shape order and its review screen. Backtrack and Math facts are gone.
 
 ## The idea
 
@@ -58,7 +58,8 @@ Two more people shape the details without getting features of their own:
 
 - **Backtrack** is replaced by Shape order, which reuses its board, timing, and reload protection.
   Remembering shapes backwards is a common kind of test and gives a helper nothing to act on.
-- **Math facts** stays as it is. It's finished and useful, but it isn't the headline and gets no new work.
+- **Math facts** is removed (2026-12-15). It doubled the screens and the explaining, and pulled
+  attention from the main question. It's in the git history if it's ever wanted again.
 
 ## Order of work
 

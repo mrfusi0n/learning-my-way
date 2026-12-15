@@ -3,10 +3,9 @@ import axe from "axe-core";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import HowPage from "@/app/how-it-was-built/page";
 import HomePage from "@/app/page";
-import { nextFact, solve } from "@/lib/facts";
-import { emptyData, type FactsSession, type ShapeOrderSession } from "@/lib/model";
+import { emptyData } from "@/lib/model";
 import { SAMPLE_SESSION_ID, withSample } from "@/lib/sample";
-import { answerShapeOrder, startFacts, startShapeOrder } from "@/lib/session";
+import { answerShapeOrder, startShapeOrder } from "@/lib/session";
 import { getSnapshot, reload, update } from "@/lib/store";
 import { nextTurn, TURNS } from "@/lib/shape-order";
 import { loadClips } from "./clips";
@@ -21,7 +20,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams({ id: nav.id }),
 }));
 
-const player = { id: "p", name: "Robin", quickMs: 6000 };
+const player = { id: "p", name: "Robin" };
 const start = { id: "s", now: 1, seed: 3 };
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const saved = () => getSnapshot().data.sessions[0];
@@ -95,7 +94,7 @@ it("plays Shape order from practice to the learner’s say", () => {
   audio.played = [];
   const aloud: string[] = [];
   for (let turn = 0; turn < TURNS; turn++) {
-    const item = nextTurn(saved() as ShapeOrderSession)!;
+    const item = nextTurn(saved())!;
     const shown = followDirections({ wrong: !item.aloud });
     expect(shown).toEqual(item.shapes);
     if (item.aloud) aloud.push(...clipsFor(shown));
@@ -105,7 +104,7 @@ it("plays Shape order from practice to the learner’s say", () => {
   click("When it was read aloud");
   expect(screen.getByRole("heading", { name: "All done" })).toBeInTheDocument();
   expect(saved()).toMatchObject({ felt: "aloud", endedAt: expect.any(Number) });
-  const marks = saved().trials.map((t) => [(t as ShapeOrderSession["trials"][0]).item.aloud, t.auto]);
+  const marks = saved().trials.map((t) => [t.item.aloud, t.auto]);
   expect(marks.filter(([, auto]) => auto === "correct").every(([isAloud]) => isAloud)).toBe(true);
 });
 
@@ -118,7 +117,7 @@ it("saves “I don’t remember” as a miss, with what was tapped", () => {
   render(<Play />);
   click("Carry on");
   wait(11_000);
-  const item = nextTurn(saved() as ShapeOrderSession)!;
+  const item = nextTurn(saved())!;
   click(shapes[item.shapes[0]].name);
   click("I don’t remember");
   expect(saved().trials[1]).toMatchObject({ answer: [item.shapes[0]], auto: "incorrect" });
@@ -133,7 +132,7 @@ it("lets the learner undo a tap before the turn is over", () => {
   render(<Play />);
   click("Carry on");
   wait(11_000);
-  const [a, b, ...rest] = nextTurn(saved() as ShapeOrderSession)!.shapes;
+  const [a, b, ...rest] = nextTurn(saved())!.shapes;
   click(shapes[b].name);
   click("Undo");
   [a, b, ...rest].forEach((shape) => click(shapes[shape].name));
@@ -176,19 +175,6 @@ it("lets a visitor try one turn each way on the home page", () => {
   expect(screen.getByText("Not read aloud: right. Read aloud: missed.")).toBeInTheDocument();
 });
 
-it("shows the answer after a missed fact and saves what was typed", () => {
-  const session = startFacts(player, [], "multiply", 10, start);
-  update(() => ({ ...emptyData, players: [player], sessions: [session] }));
-  render(<Play />);
-  click("Start");
-  const first = nextFact(saved() as FactsSession)!;
-  ["1", "0", "1", "OK"].forEach(click);
-  expect(screen.getByRole("status")).toHaveTextContent(String(solve(first).answer));
-  click("Next");
-  expect(saved().trials[0]).toMatchObject({ item: first, answer: 101, auto: "incorrect" });
-  expect(screen.getByText("2 of 12")).toBeInTheDocument();
-});
-
 it("shows the result, and a reviewer’s correction flows into it", () => {
   update(() => withSample(emptyData, Date.now()));
   nav.id = SAMPLE_SESSION_ID;
@@ -200,7 +186,7 @@ it("shows the result, and a reviewer’s correction flows into it", () => {
   expect(screen.getByText("2 of 6")).toBeInTheDocument();
   expect(screen.getByText("Sample person said reading aloud felt easier.")).toBeInTheDocument();
 
-  const trials = (getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID) as ShapeOrderSession).trials;
+  const trials = (getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID) !).trials;
   const missed = trials.findIndex((t) => !t.item.aloud && t.auto === "incorrect");
   click(`Change mark for answer ${missed + 1}`);
   const form = within(screen.getByRole("button", { name: "Save" }).closest("form")!);
@@ -219,7 +205,7 @@ it("saves the helper’s note without changing the result", () => {
   fireEvent.change(screen.getByLabelText("Your note (optional)"), { target: { value: "Tired today" } });
   click("Save note");
   expect(screen.getByText("Saved")).toBeInTheDocument();
-  const session = getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID) as ShapeOrderSession;
+  const session = getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID)!;
   expect(session.note).toBe("Tired today");
   expect(screen.getByText("5 of 5")).toBeInTheDocument();
 });
@@ -243,7 +229,6 @@ it.each([
   ["rounds", RoundsHome, ""],
   ["Shape order review", Review, SAMPLE_SESSION_ID],
   ["Shape order start", Play, SAMPLE_SESSION_ID],
-  ["math review", Review, "sample-facts-11"],
 ])("has no detectable accessibility mistakes: %s", async (_name, Page, id) => {
   update(() => withSample(emptyData, Date.now()));
   nav.id = id;

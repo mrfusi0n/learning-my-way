@@ -3,12 +3,10 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { nextFact, operations } from "@/lib/facts";
-import type { FactsSession, Felt, Session, ShapeOrderSession } from "@/lib/model";
-import { answerFact, answerShapeOrder, finishShapeOrder, withSession } from "@/lib/session";
+import type { Felt, Session } from "@/lib/model";
+import { answerShapeOrder, finishShapeOrder, withSession } from "@/lib/session";
 import { update, useStore } from "@/lib/store";
 import { isInOrder, nextTurn, TURNS } from "@/lib/shape-order";
-import { FactTurn } from "./fact-turn";
 import { Missing } from "./missing";
 import { type ClipStatus, playCheck, unlockAudio, useClips } from "./clips";
 import { shapeList } from "./shapes";
@@ -31,7 +29,7 @@ function Round({ session }: { session: Session }) {
   const partWay = session.trials.length > 0;
 
   function begin() {
-    if (session.activity === "shape-order") unlockAudio();
+    unlockAudio();
     if (partWay) save({ ...session, resumes: session.resumes + 1 });
     setBegun(true);
   }
@@ -59,27 +57,11 @@ function Round({ session }: { session: Session }) {
     <div className="mx-auto max-w-lg">
       {!begun ? (
         <div className="py-6">
-          <h1 className="text-4xl">
-            {session.activity === "shape-order" ? "Shape order" : operations[session.op].name}
-          </h1>
-          {session.activity === "shape-order" ? (
-            <ShapeOrderIntro clips={clips} partWay={partWay} onBegin={begin} />
-          ) : (
-            <>
-              <p className="my-5 text-xl">
-                Type each answer. Take the time you need. If you miss one, you’ll see the answer and
-                get another try later.
-              </p>
-              <button type="button" className="btn btn-main min-w-40 text-xl" onClick={begin}>
-                {partWay ? "Carry on" : "Start"}
-              </button>
-            </>
-          )}
+          <h1 className="text-4xl">Shape order</h1>
+          <ShapeOrderIntro clips={clips} partWay={partWay} onBegin={begin} />
         </div>
-      ) : session.activity === "shape-order" ? (
-        <ShapeOrderRound session={session} />
       ) : (
-        <FactsRound session={session} />
+        <ShapeOrderRound session={session} />
       )}
       <StopForNow partWay={partWay} onStop={leave} />
     </div>
@@ -168,7 +150,7 @@ const SHAPE_ORDER_PRACTICE = [
   { shapes: [4, 1, 7], aloud: true },
 ];
 
-function ShapeOrderRound({ session }: { session: ShapeOrderSession }) {
+function ShapeOrderRound({ session }: { session: Session }) {
   const takeInterrupted = useInterruptions();
   const [practice, setPractice] = useState(session.trials.length === 0 ? 0 : null);
   const [practiceResult, setPracticeResult] = useState<boolean | null>(null);
@@ -248,26 +230,5 @@ function FeltQuestion({ onAnswer }: { onAnswer: (felt: Felt) => void }) {
         ))}
       </div>
     </fieldset>
-  );
-}
-
-function FactsRound({ session }: { session: FactsSession }) {
-  const takeInterrupted = useInterruptions();
-  const fact = nextFact(session);
-  if (!fact) return null;
-  const turn = session.trials.length;
-  return (
-    <>
-      <p className="text-center text-soft">
-        {turn < session.deck.length ? `${turn + 1} of ${session.deck.length}` : "Another try"}
-      </p>
-      <FactTurn
-        key={turn}
-        fact={fact}
-        onAnswer={(answer, ms) =>
-          save(answerFact(session, fact, answer, { ms, interrupted: takeInterrupted(), now: Date.now() }))
-        }
-      />
-    </>
   );
 }

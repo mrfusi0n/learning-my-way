@@ -21,7 +21,7 @@ export function RoundsHome() {
     const form = event.currentTarget;
     const name = String(new FormData(form).get("name")).trim();
     if (!name) return;
-    const player: Player = { id: crypto.randomUUID(), name, quickMs: 6000 };
+    const player: Player = { id: crypto.randomUUID(), name };
     update((current) => ({ ...current, players: [...current.players, player] }));
     setChosenId(player.id);
     form.reset();

@@ -4,7 +4,7 @@ import { SAMPLE_PLAYER_ID, withSample } from "./sample";
 import { withoutPlayer } from "./session";
 import { getSnapshot, mergeData, parseData, reload, update } from "./store";
 
-const player = { id: "p", name: "P", quickMs: 6000 };
+const player = { id: "p", name: "P" };
 
 beforeEach(() => {
   localStorage.clear();
@@ -25,6 +25,14 @@ describe("saving", () => {
     expect(getSnapshot().problem).toBe("unreadable");
     update((data) => ({ ...data, players: [player] }));
     expect(localStorage.getItem("learning-my-way:unreadable")).toBe("{broken");
+  });
+
+  it("drops rounds from the removed Math facts and keeps the rest", () => {
+    const shapeOrder = withSample(emptyData, 0).sessions[0];
+    const facts = { ...shapeOrder, id: "f", activity: "facts" };
+    localStorage.setItem("learning-my-way", JSON.stringify({ ...emptyData, sessions: [shapeOrder, facts] }));
+    reload();
+    expect(getSnapshot()).toMatchObject({ problem: null, data: { sessions: [{ id: shapeOrder.id }] } });
   });
 
   it("keeps working, and says so, when storage is full", () => {

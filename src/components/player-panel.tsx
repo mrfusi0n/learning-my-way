@@ -2,11 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ChangeEvent, type FormEvent, useState } from "react";
-import { DECK_SIZE, operations } from "@/lib/facts";
-import { tally } from "@/lib/marks";
-import type { Operation, Player, Session } from "@/lib/model";
-import { startFacts, startShapeOrder, withoutPlayer, withSession } from "@/lib/session";
+import { useState } from "react";
+import type { Player, Session } from "@/lib/model";
+import { startShapeOrder, withoutPlayer, withSession } from "@/lib/session";
 import { update } from "@/lib/store";
 import { counts, TURNS } from "@/lib/shape-order";
 
@@ -28,16 +26,9 @@ export function PlayerPanel({ player, sessions }: { player: Player; sessions: Se
     router.push(`/rounds/play?id=${session.id}`);
   }
 
-  function beginFacts(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const op = form.get("op") as Operation;
-    begin(startFacts(player, sessions, op, Number(form.get("max")), newRound()));
-  }
-
   return (
     <div className="mt-8">
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 max-w-xl">
         <section className="flex flex-col items-start rounded-3xl bg-board p-6 text-white">
           <h2 className="text-3xl">Shape order</h2>
           <p className="mt-2 mb-5">
@@ -50,35 +41,6 @@ export function PlayerPanel({ player, sessions }: { player: Player; sessions: Se
           >
             Start shapes
           </button>
-        </section>
-        <section className="rounded-3xl bg-blush p-6">
-          <h2 className="text-3xl">Math facts</h2>
-          <p className="mt-2 mb-4">
-            {`${DECK_SIZE} questions, weighted toward what ${player.name} still finds hard.`}
-          </p>
-          <form onSubmit={beginFacts} className="flex flex-wrap items-end gap-3">
-            <label className="grid gap-1 font-semibold">
-              Kind
-              <select name="op" className="field font-normal" defaultValue="multiply">
-                {Object.entries(operations).map(([op, { name }]) => (
-                  <option key={op} value={op}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="grid gap-1 font-semibold">
-              Numbers up to
-              <select name="max" className="field font-normal" defaultValue="10">
-                {[5, 10, 12].map((max) => (
-                  <option key={max}>{max}</option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className="btn btn-main">
-              Start math
-            </button>
-          </form>
         </section>
       </div>
 
@@ -115,40 +77,16 @@ export function PlayerPanel({ player, sessions }: { player: Player; sessions: Se
 }
 
 function summary(session: Session): string {
-  const name =
-    session.activity === "shape-order"
-      ? "Shape order"
-      : `${operations[session.op].name} up to ${session.max}`;
-  if (session.endedAt === null) return `${name}, unfinished`;
-  if (session.activity === "shape-order") {
-    const { aloud, plain } = counts(session);
-    return `${name}: read aloud ${aloud.right} of ${aloud.counted}, without ${plain.right} of ${plain.counted}`;
-  }
-  const { right, counted } = tally(session.trials);
-  return `${name}, ${right} of ${counted} right`;
+  if (session.endedAt === null) return "Shape order, unfinished";
+  const { aloud, plain } = counts(session);
+  return `Shape order: read aloud ${aloud.right} of ${aloud.counted}, without ${plain.right} of ${plain.counted}`;
 }
 
 function PlayerSettings({ player }: { player: Player }) {
   const [confirming, setConfirming] = useState(false);
 
-  function setQuick(event: ChangeEvent<HTMLSelectElement>) {
-    const quickMs = Number(event.target.value);
-    update((data) => ({
-      ...data,
-      players: data.players.map((p) => (p.id === player.id ? { ...p, quickMs } : p)),
-    }));
-  }
-
   return (
     <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
-      <label className="grid gap-1 font-semibold">
-        {`A quick math answer for ${player.name} is`}
-        <select className="field font-normal" value={player.quickMs} onChange={setQuick}>
-          {[3, 6, 10, 20].map((s) => (
-            <option key={s} value={s * 1000}>{`${s} seconds or less`}</option>
-          ))}
-        </select>
-      </label>
       {confirming ? (
         <span className="flex flex-wrap items-center gap-2">
           {`Remove ${player.name} and all their rounds?`}

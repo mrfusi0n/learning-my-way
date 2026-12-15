@@ -13,7 +13,12 @@ const listeners = new Set<() => void>();
 
 export function parseData(text: string): Data | null {
   try {
-    const result = dataSchema.safeParse(JSON.parse(text));
+    const raw = JSON.parse(text);
+    // Math facts was removed. Drop its old rounds instead of setting the whole file aside.
+    if (Array.isArray(raw?.sessions)) {
+      raw.sessions = raw.sessions.filter((s: { activity?: string }) => s?.activity !== "facts");
+    }
+    const result = dataSchema.safeParse(raw);
     return result.success ? result.data : null;
   } catch {
     return null;

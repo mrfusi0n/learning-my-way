@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Player, ShapeOrderSession } from "./model";
+import type { Player, Session } from "./model";
 import { answerShapeOrder, finishShapeOrder, reviewTrial, startShapeOrder } from "./session";
 import {
   counts,
@@ -11,12 +11,12 @@ import {
   verdict,
 } from "./shape-order";
 
-const player: Player = { id: "p", name: "P", quickMs: 6000 };
+const player: Player = { id: "p", name: "P" };
 const timing = { ms: 1000, interrupted: false };
 const start = (seed = 42) => startShapeOrder(player, { id: "s", now: 1, seed });
 
 /** Plays every turn. `right` decides, from the turn's way, whether it's answered correctly. */
-function play(right: (aloud: boolean, turn: number) => boolean, seed = 42): ShapeOrderSession {
+function play(right: (aloud: boolean, turn: number) => boolean, seed = 42): Session {
   let session = start(seed);
   for (let item = nextTurn(session); item; item = nextTurn(session)) {
     const answer = right(item.aloud, session.trials.length) ? item.shapes : [...item.shapes].reverse();

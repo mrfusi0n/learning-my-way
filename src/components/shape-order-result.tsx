@@ -2,7 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { finalMark, markNames } from "@/lib/marks";
-import type { Felt, Mark, Player, ShapeOrderSession, ShapeOrderTrial } from "@/lib/model";
+import type { Felt, Mark, Player, Session, Trial } from "@/lib/model";
 import { withSession } from "@/lib/session";
 import { update } from "@/lib/store";
 import { type Count, counts, MIN_COUNTED, type Verdict, verdict } from "@/lib/shape-order";
@@ -41,7 +41,7 @@ const feltSentences: Record<Felt | "none", string> = {
 };
 
 /** The two counts side by side, what the learner said, and the helper's note. */
-export function ShapeOrderResult({ session, player }: { session: ShapeOrderSession; player: Player }) {
+export function ShapeOrderResult({ session, player }: { session: Session; player: Player }) {
   const both = counts(session);
   const result = verdict(both);
   return (
@@ -64,7 +64,7 @@ export function ShapeOrderResult({ session, player }: { session: ShapeOrderSessi
 
 const symbols: Record<Mark, string> = { correct: "✓", incorrect: "✗", skip: "–" };
 
-function Way({ label, count, trials }: { label: string; count: Count; trials: ShapeOrderTrial[] }) {
+function Way({ label, count, trials }: { label: string; count: Count; trials: Trial[] }) {
   return (
     <div className="rounded-2xl border-2 border-ink p-4">
       <h3 className="text-lg">{label}</h3>
@@ -80,7 +80,7 @@ function Way({ label, count, trials }: { label: string; count: Count; trials: Sh
   );
 }
 
-function HelperNote({ session }: { session: ShapeOrderSession }) {
+function HelperNote({ session }: { session: Session }) {
   const [saved, setSaved] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -119,7 +119,7 @@ function HelperNote({ session }: { session: ShapeOrderSession }) {
 }
 
 /** One turn in the list of answers: which way, what was asked, and what was tapped. */
-export function ShapeOrderAnswer({ trial }: { trial: ShapeOrderTrial }) {
+export function ShapeOrderAnswer({ trial }: { trial: Trial }) {
   const { shapes: asked, aloud } = trial.item;
   const stopped = trial.answer.length < asked.length;
   return (

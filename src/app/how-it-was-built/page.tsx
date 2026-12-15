@@ -34,7 +34,7 @@ const decisions: Point[] = [
   ],
   [
     "A round is a log",
-    "The app saves what was asked, what was answered, and the automatic mark. Results, the next turn, and the math grid are all worked out from that log, so a correction updates everything.",
+    "The app saves what was asked, what was answered, and the automatic mark. The result and the next turn are both worked out from that log, so a correction updates everything.",
   ],
   [
     "Reloading doesn’t give a second look",
@@ -119,7 +119,7 @@ export default function HowPage() {
             It’s Next.js, TypeScript, and Tailwind, with Zod checking saved data. The rules for
             choosing and marking questions are plain functions with no React in them, so they’re
             easy to test and change. Every push runs type checks, linting, a production build, and
-            tests of the rules, a full round of each activity, corrections, and common accessibility mistakes.
+            tests of the rules, a full round, corrections, and common accessibility mistakes.
           </p>
         </section>
       </div>
