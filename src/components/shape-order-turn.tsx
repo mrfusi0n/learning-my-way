@@ -92,6 +92,11 @@ export function ShapeOrderTurn({ shapes, aloud, onAnswer }: Props) {
             />
           ))}
         </p>
+        {answering && tapped.length > 0 && (
+          <button type="button" className="btn btn-plain" onClick={() => setTapped(tapped.slice(0, -1))}>
+            Undo
+          </button>
+        )}
         {answering && (
           <button
             type="button"

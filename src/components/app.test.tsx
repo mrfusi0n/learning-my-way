@@ -124,6 +124,22 @@ it("saves “I don’t remember” as a miss, with what was tapped", () => {
   expect(saved().trials[1]).toMatchObject({ answer: [item.shapes[0]], auto: "incorrect" });
 });
 
+it("lets the learner undo a tap before the turn is over", () => {
+  vi.useFakeTimers();
+  const begun = startShapeOrder(player, start);
+  const first = nextTurn(begun)!;
+  const answered = answerShapeOrder(begun, first, first.shapes, { ms: 900, interrupted: false });
+  update(() => ({ ...emptyData, players: [player], sessions: [answered] }));
+  render(<Play />);
+  click("Carry on");
+  wait(11_000);
+  const [a, b, ...rest] = nextTurn(saved() as ShapeOrderSession)!.shapes;
+  click(shapes[b].name);
+  click("Undo");
+  [a, b, ...rest].forEach((shape) => click(shapes[shape].name));
+  expect(saved().trials[1]).toMatchObject({ answer: [a, b, ...rest], auto: "correct" });
+});
+
 it("asks before stopping, and keeps the round to carry on later", () => {
   const begun = startShapeOrder(player, start);
   const first = nextTurn(begun)!;
