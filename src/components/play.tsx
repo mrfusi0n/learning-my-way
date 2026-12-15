@@ -36,9 +36,9 @@ function Round({ session }: { session: Session }) {
     setBegun(true);
   }
 
+  // A round with answers stays unfinished, so it can be carried on later. An empty one is dropped.
   function leave() {
-    if (partWay) save({ ...session, endedAt: Date.now() });
-    else update((data) => ({ ...data, sessions: data.sessions.filter((s) => s.id !== session.id) }));
+    if (!partWay) update((data) => ({ ...data, sessions: data.sessions.filter((s) => s.id !== session.id) }));
     router.push("/rounds");
   }
 
@@ -81,10 +81,29 @@ function Round({ session }: { session: Session }) {
       ) : (
         <FactsRound session={session} />
       )}
-      <p className="mt-6">
-        <button type="button" className="btn btn-plain" onClick={leave}>Stop here</button>
-      </p>
+      <StopForNow partWay={partWay} onStop={leave} />
     </div>
+  );
+}
+
+/** Asks first, because a learner can tap it by accident in the middle of a turn. */
+function StopForNow({ partWay, onStop }: { partWay: boolean; onStop: () => void }) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <p className="mt-6">
+        <button type="button" className="btn btn-plain" onClick={() => setAsking(true)}>Stop for now</button>
+      </p>
+    );
+  }
+  return (
+    <p className="mt-6 flex flex-wrap items-center gap-3">
+      <span>{partWay ? "Stop for now? You can carry on later." : "Stop? Nothing has been saved yet."}</span>
+      <button type="button" className="btn" onClick={onStop}>Stop</button>
+      <button type="button" autoFocus className="btn btn-main" onClick={() => setAsking(false)}>
+        Keep playing
+      </button>
+    </p>
   );
 }
 

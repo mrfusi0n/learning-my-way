@@ -124,6 +124,22 @@ it("saves “I don’t remember” as a miss, with what was tapped", () => {
   expect(saved().trials[1]).toMatchObject({ answer: [item.shapes[0]], auto: "incorrect" });
 });
 
+it("asks before stopping, and keeps the round to carry on later", () => {
+  const begun = startShapeOrder(player, start);
+  const first = nextTurn(begun)!;
+  const session = answerShapeOrder(begun, first, first.shapes, { ms: 900, interrupted: false });
+  update(() => ({ ...emptyData, players: [player], sessions: [session] }));
+  render(<Play />);
+  click("Carry on");
+  click("Stop for now");
+  click("Keep playing");
+  expect(nav.push).not.toHaveBeenCalled();
+  click("Stop for now");
+  click("Stop");
+  expect(nav.push).toHaveBeenCalledWith("/rounds");
+  expect(saved()).toMatchObject({ endedAt: null, trials: [{ item: first }] });
+});
+
 it("picks up an unfinished round with fresh shapes of the same kind", () => {
   const begun = startShapeOrder(player, start);
   const first = nextTurn(begun)!;
