@@ -59,6 +59,17 @@ export function withSession(data: Data, session: Session): Data {
   };
 }
 
+/**
+ * The person with this name, ignoring case, or a new one added for it. Names are the only way to
+ * pick a person, so typing the same name again carries on that person's rounds.
+ */
+export function withPlayerNamed(data: Data, name: string, newId: string): { data: Data; player: Player } {
+  const found = data.players.find((p) => p.name.toLowerCase() === name.toLowerCase());
+  if (found) return { data, player: found };
+  const player = { id: newId, name };
+  return { data: { ...data, players: [...data.players, player] }, player };
+}
+
 export function withoutPlayer(data: Data, playerId: string): Data {
   return {
     ...data,

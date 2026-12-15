@@ -7,9 +7,9 @@ const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Ezra Friedlander, full-stack developer", template: "%s | Ezra Friedlander" },
+  title: { default: "Learning My Way", template: "%s | Learning My Way" },
   description:
-    "Full-stack developer and technical lead. Try Learning My Way, a small working assessment app, and see how it was built.",
+    "Does reading directions aloud help this person? A short round, then every answer open to review. Made by Ezra Friedlander.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -21,15 +21,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <header className="border-b border-line">
           <nav aria-label="Main" className="wrap flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
-            <Link href="/" className="mr-auto py-1 font-display text-lg font-bold">Ezra Friedlander</Link>
-            <Link href="/rounds" className="py-1 hover:underline">Learning My Way</Link>
+            <Link href="/" className="mr-auto py-1 font-display text-lg font-bold">Learning My Way</Link>
             <Link href="/how-it-was-built" className="py-1 hover:underline">How it was built</Link>
+            <Link href="/about" className="py-1 hover:underline">About</Link>
           </nav>
         </header>
         <main id="main" className="flex-1">{children}</main>
         <footer className="border-t border-line py-6 text-soft">
           <div className="wrap flex flex-wrap gap-x-6">
-            <span className="mr-auto">Asheville, NC</span>
+            <span className="mr-auto">Made by Ezra Friedlander, Asheville, NC</span>
             <a className="link" href="https://www.linkedin.com/in/ezra-friedlander">LinkedIn</a>
           </div>
         </footer>

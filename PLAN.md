@@ -61,6 +61,13 @@ Two more people shape the details without getting features of their own:
 - **Math facts** is removed (2026-12-15). It doubled the screens and the explaining, and pulled
   attention from the main question. It's in the git history if it's ever wanted again.
 
+## The home page is the app (2026-12-15)
+
+The site is called Learning My Way, so the home page is the app itself: its question, a Start
+button with an optional nickname, and the shape board. A small "About this site" box says who
+made it and links to "How it was built", the About page with past work, and LinkedIn. A home page
+that opened with "Ezra Friedlander" made it unclear what the site was.
+
 ## Order of work
 
 Each step leaves the site working and fit to show.

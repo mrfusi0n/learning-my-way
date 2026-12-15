@@ -37,7 +37,7 @@ function Round({ session }: { session: Session }) {
   // A round with answers stays unfinished, so it can be carried on later. An empty one is dropped.
   function leave() {
     if (!partWay) update((data) => ({ ...data, sessions: data.sessions.filter((s) => s.id !== session.id) }));
-    router.push("/rounds");
+    router.push("/");
   }
 
   if (session.endedAt !== null) {
@@ -46,8 +46,8 @@ function Round({ session }: { session: Session }) {
         <h1 className="text-5xl">All done</h1>
         <p className="mt-3 text-xl">Thanks for playing. You can hand this back now.</p>
         <p className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link className="btn btn-main" href={`/rounds/review?id=${session.id}`}>Look at the answers</Link>
-          <Link className="btn" href="/rounds">Back to Learning My Way</Link>
+          <Link className="btn btn-main" href={`/review?id=${session.id}`}>Look at the answers</Link>
+          <Link className="btn" href="/">Back to Learning My Way</Link>
         </p>
       </div>
     );

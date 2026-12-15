@@ -9,7 +9,7 @@ export function SampleButton({ className, children }: { className: string; child
   const router = useRouter();
   function open() {
     update((data) => withSample(data, Date.now()));
-    router.push(`/rounds/review?id=${SAMPLE_SESSION_ID}`);
+    router.push(`/review?id=${SAMPLE_SESSION_ID}`);
   }
   return (
     <button type="button" className={className} onClick={open}>

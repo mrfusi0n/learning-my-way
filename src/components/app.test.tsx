@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
+import AboutPage from "@/app/about/page";
 import HowPage from "@/app/how-it-was-built/page";
 import HomePage from "@/app/page";
 import { emptyData } from "@/lib/model";
@@ -11,7 +12,7 @@ import { nextTurn, TURNS } from "@/lib/shape-order";
 import { loadClips } from "./clips";
 import { Play } from "./play";
 import { Review } from "./review";
-import { RoundsHome } from "./rounds-home";
+import { SavedRounds } from "./home";
 import { shapes } from "./shapes";
 
 const nav = vi.hoisted(() => ({ id: "", push: vi.fn() }));
@@ -151,7 +152,7 @@ it("asks before stopping, and keeps the round to carry on later", () => {
   expect(nav.push).not.toHaveBeenCalled();
   click("Stop for now");
   click("Stop");
-  expect(nav.push).toHaveBeenCalledWith("/rounds");
+  expect(nav.push).toHaveBeenCalledWith("/");
   expect(saved()).toMatchObject({ endedAt: null, trials: [{ item: first }] });
 });
 
@@ -166,13 +167,28 @@ it("picks up an unfinished round with fresh shapes of the same kind", () => {
   expect(saved()).toMatchObject({ resumes: 1, trials: [{ item: first }] });
 });
 
-it("lets a visitor try one turn each way on the home page", () => {
-  vi.useFakeTimers();
+it("starts a round from the home page, and the same name carries on the same person", () => {
   render(<HomePage />);
-  click("Try two turns");
-  followDirections();
-  followDirections({ wrong: true });
-  expect(screen.getByText("Not read aloud: right. Read aloud: missed.")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText(/Who’s playing/), { target: { value: "Robin" } });
+  click("Start a round");
+  fireEvent.change(screen.getByLabelText(/Who’s playing/), { target: { value: "robin" } });
+  click("Start a round");
+  const { players, sessions } = getSnapshot().data;
+  expect(players).toEqual([{ id: expect.any(String), name: "Robin" }]);
+  expect(sessions.map((s) => s.playerId)).toEqual([players[0].id, players[0].id]);
+  expect(nav.push).toHaveBeenLastCalledWith(`/play?id=${sessions[1].id}`);
+});
+
+it("lists saved rounds, and deletes them only after asking", () => {
+  update(() => withSample(emptyData, Date.now()));
+  render(<SavedRounds />);
+  expect(screen.getByText("Read aloud 5 of 5, without 2 of 6")).toBeInTheDocument();
+  click("Delete everything saved here");
+  click("Keep them");
+  expect(getSnapshot().data.sessions).toHaveLength(1);
+  click("Delete everything saved here");
+  click("Delete");
+  expect(getSnapshot().data).toEqual(emptyData);
 });
 
 it("shows the result, and a reviewer’s correction flows into it", () => {
@@ -210,14 +226,6 @@ it("saves the helper’s note without changing the result", () => {
   expect(screen.getByText("5 of 5")).toBeInTheDocument();
 });
 
-it("adds a person and starts a round for them", () => {
-  render(<RoundsHome />);
-  fireEvent.change(screen.getByLabelText(/Add a person/), { target: { value: "Robin" } });
-  click("Add");
-  click("Start shapes");
-  expect(nav.push).toHaveBeenCalledWith(`/rounds/play?id=${saved().id}`);
-});
-
 it("explains when a round isn’t on this device", () => {
   render(<Play />);
   expect(screen.getByText("That round isn’t on this device")).toBeInTheDocument();
@@ -226,7 +234,8 @@ it("explains when a round isn’t on this device", () => {
 it.each([
   ["home", HomePage, ""],
   ["how it was built", HowPage, ""],
-  ["rounds", RoundsHome, ""],
+  ["saved rounds", SavedRounds, ""],
+  ["about", AboutPage, ""],
   ["Shape order review", Review, SAMPLE_SESSION_ID],
   ["Shape order start", Play, SAMPLE_SESSION_ID],
 ])("has no detectable accessibility mistakes: %s", async (_name, Page, id) => {

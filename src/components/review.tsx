@@ -26,7 +26,7 @@ function SessionReview({ session, player }: { session: Session; player: Player }
   return (
     <>
       <p>
-        <Link className="link" href="/rounds">
+        <Link className="link" href="/">
           All rounds
         </Link>
       </p>
