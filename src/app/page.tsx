@@ -27,7 +27,6 @@ export default function HomePage() {
             </p>
             <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
               <Link className="link" href="/how-it-was-built">How it was built</Link>
-              <Link className="link" href="/about">My work</Link>
               <a className="link" href="https://www.linkedin.com/in/ezra-friedlander">LinkedIn</a>
             </p>
           </aside>

@@ -1,7 +1,7 @@
 # Learning My Way
 
 A small working app, and my portfolio site. The home page is the app, with a short box saying
-who made it and why; my past work is on the About page. The app asks one question a parent or tutor can
+who made it and why. The app asks one question a parent or tutor can
 act on: does this one change help this person? One person plays a short round, then someone who
 knows them reviews every answer and can correct the marks.
 

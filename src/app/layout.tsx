@@ -23,7 +23,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <nav aria-label="Main" className="wrap flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
             <Link href="/" className="mr-auto py-1 font-display text-lg font-bold">Learning My Way</Link>
             <Link href="/how-it-was-built" className="py-1 hover:underline">How it was built</Link>
-            <Link href="/about" className="py-1 hover:underline">About</Link>
           </nav>
         </header>
         <main id="main" className="flex-1">{children}</main>
