@@ -6,18 +6,7 @@ None of them is urgent. They're ranked by harm to the people in `PLAN.md`, then 
 
 ## To fix
 
-### 1. "Stop for now" doesn't pause the turn
-
-- **Problem:** while the "Stop?" question is showing, the list keeps counting down and taps still
-  count. A learner who taps "Keep playing" can be marked on a turn they never saw, which skews the
-  comparison. The two buttons also sit on uneven lines.
-- **Where:** `src/components/play.tsx`, `StopForNow`. The timers are in `shape-order-turn.tsx`.
-- **Fix:** move `asking` up into the round, and show the question in place of the turn. "Keep playing"
-  starts the turn fresh, the same way a reload does, by adding 1 to `resumes`. Put both buttons on one row.
-- **Effort:** small to medium.
-- **Raised by:** learner, ui-ux-engineer.
-
-### 2. The result doesn't explain turns that don't count
+### 1. The result doesn't explain turns that don't count
 
 - **Problem:** a helper sees 6 turns but "5 of 5". The "–" mark is explained only by a hover tooltip,
   which doesn't work on a phone. With 8 turns and one set aside, the "too few" text says "A round of 8 or
@@ -32,7 +21,7 @@ None of them is urgent. They're ranked by harm to the people in `PLAN.md`, then 
 - **Effort:** small.
 - **Raised by:** clinician-helper, ui-ux-engineer.
 
-### 3. Code tidiness
+### 2. Code tidiness
 
 - **A rule file imports a screen file:** `src/lib/csv.ts` imports `shapeList` from
   `@/components/shapes`. Move the shape names and `shapeList` into `src/lib/shapes.ts`.

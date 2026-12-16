@@ -24,6 +24,7 @@ export function Play() {
 function Round({ session }: { session: Session }) {
   const router = useRouter();
   const [begun, setBegun] = useState(false);
+  const [asking, setAsking] = useState(false);
   const clips = useClips();
   const partWay = session.trials.length > 0;
 
@@ -38,6 +39,13 @@ function Round({ session }: { session: Session }) {
   function leave() {
     if (!partWay) update((data) => ({ ...data, sessions: data.sessions.filter((s) => s.id !== session.id) }));
     router.push("/");
+  }
+
+  // The question replaces the turn, which stops its timers and sound. Carrying on gives a fresh
+  // turn of the same kind, as a reload does, so the learner isn't marked on one they half saw.
+  function keepPlaying() {
+    if (begun && nextTurn(session)) save({ ...session, resumes: session.resumes + 1 });
+    setAsking(false);
   }
 
   if (session.endedAt !== null) {
@@ -55,37 +63,43 @@ function Round({ session }: { session: Session }) {
 
   return (
     <div className="mx-auto max-w-lg">
-      {!begun ? (
-        <div className="py-6">
-          <h1 className="text-4xl">Shape order</h1>
-          <ShapeOrderIntro clips={clips} session={session} onBegin={begin} />
-        </div>
+      {asking ? (
+        <StopQuestion partWay={partWay} onStop={leave} onKeepPlaying={keepPlaying} />
       ) : (
-        <ShapeOrderRound session={session} />
+        <>
+          {!begun ? (
+            <div className="py-6">
+              <h1 className="text-4xl">Shape order</h1>
+              <ShapeOrderIntro clips={clips} session={session} onBegin={begin} />
+            </div>
+          ) : (
+            <ShapeOrderRound session={session} />
+          )}
+          <p className="mt-6">
+            <button type="button" className="btn btn-plain" onClick={() => setAsking(true)}>Stop for now</button>
+          </p>
+        </>
       )}
-      <StopForNow partWay={partWay} onStop={leave} />
     </div>
   );
 }
 
-/** Asks first, because a learner can tap it by accident in the middle of a turn. */
-function StopForNow({ partWay, onStop }: { partWay: boolean; onStop: () => void }) {
-  const [asking, setAsking] = useState(false);
-  if (!asking) {
-    return (
-      <p className="mt-6">
-        <button type="button" className="btn btn-plain" onClick={() => setAsking(true)}>Stop for now</button>
-      </p>
-    );
-  }
+type StopProps = { partWay: boolean; onStop: () => void; onKeepPlaying: () => void };
+
+/** Asks first, because a learner can tap "Stop for now" by accident in the middle of a turn. */
+function StopQuestion({ partWay, onStop, onKeepPlaying }: StopProps) {
   return (
-    <p className="mt-6 flex flex-wrap items-center gap-3">
-      <span>{partWay ? "Stop for now? You can carry on later." : "Stop? Nothing has been saved yet."}</span>
-      <button type="button" className="btn" onClick={onStop}>Stop</button>
-      <button type="button" autoFocus className="btn btn-main" onClick={() => setAsking(false)}>
-        Keep playing
-      </button>
-    </p>
+    <div className="py-10 text-center">
+      <p className="font-display text-3xl font-bold">
+        {partWay ? "Stop for now? You can carry on later." : "Stop? Nothing has been saved yet."}
+      </p>
+      <p className="mt-8 flex flex-wrap justify-center gap-3">
+        <button type="button" autoFocus className="btn btn-main" onClick={onKeepPlaying}>
+          Keep playing
+        </button>
+        <button type="button" className="btn" onClick={onStop}>Stop</button>
+      </p>
+    </div>
   );
 }
 

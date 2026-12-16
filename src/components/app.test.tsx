@@ -155,6 +155,30 @@ it("asks before stopping, and keeps the round to carry on later", () => {
   expect(saved()).toMatchObject({ endedAt: null, trials: [{ item: first }] });
 });
 
+it("pauses the turn while asking about stopping, then gives a fresh one", () => {
+  vi.useFakeTimers();
+  const begun = startShapeOrder(player, start);
+  const first = nextTurn(begun)!;
+  const session = answerShapeOrder(begun, first, first.shapes, { ms: 900, interrupted: false });
+  update(() => ({ ...emptyData, players: [player], sessions: [session] }));
+  render(<Play />);
+  click("Carry on");
+  wait(1000);
+  const seen = nextTurn(saved())!;
+  click("Stop for now");
+  // While the question shows, the turn is gone: no list, no shapes to tap, and time doesn't run.
+  expect(screen.queryByRole("list", { name: "Shapes to tap" })).toBeNull();
+  expect(screen.queryByRole("button", { name: shapes[seen.shapes[0]].name })).toBeNull();
+  wait(20_000);
+  expect(saved().trials).toHaveLength(1);
+  click("Keep playing");
+  const fresh = nextTurn(saved())!;
+  expect(saved().resumes).toBe(2);
+  expect(fresh.shapes).not.toEqual(seen.shapes);
+  expect(fresh.aloud).toBe(seen.aloud);
+  expect(screen.getAllByText("Get ready…").length).toBeGreaterThan(0);
+});
+
 it("picks up an unfinished round with fresh shapes of the same kind", () => {
   const begun = startShapeOrder(player, start);
   const first = nextTurn(begun)!;
