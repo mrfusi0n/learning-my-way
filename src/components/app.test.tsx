@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
-import HowPage from "@/app/how-it-was-built/page";
 import HomePage from "@/app/page";
 import { emptyData } from "@/lib/model";
 import { SAMPLE_SESSION_ID, withSample } from "@/lib/sample";
@@ -236,7 +235,6 @@ it("explains when a round isn’t on this device", () => {
 
 it.each([
   ["home", HomePage, ""],
-  ["how it was built", HowPage, ""],
   ["saved rounds", SavedRounds, ""],
   ["Shape order review", Review, SAMPLE_SESSION_ID],
   ["Shape order start", Play, SAMPLE_SESSION_ID],

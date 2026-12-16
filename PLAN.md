@@ -65,7 +65,7 @@ Two more people shape the details without getting features of their own:
 
 The site is called Learning My Way, so the home page is the app itself: its question, a Start
 button with an optional nickname, and the shape board. A small "About this site" box says who
-made it and links to "How it was built" and LinkedIn. Past work is left to the resume. A home page
+made it and links to LinkedIn. Past work is left to the resume, and the main decisions to the README. A home page
 that opened with "Ezra Friedlander" made it unclear what the site was.
 
 ## Order of work
@@ -83,7 +83,7 @@ Then stop.
 
 ## Later, maybe
 
-Mentioned in one short list on "How it was built." No empty screens or disabled buttons.
+Not on the site. No empty screens or disabled buttons.
 
 - Other supports: one step at a time, larger text, extra time.
 - A one-page printout to bring to a school or clinician meeting.

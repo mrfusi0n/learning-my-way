@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { SavedRounds, StartPanel } from "@/components/home";
 
 export default function HomePage() {
@@ -26,7 +25,6 @@ export default function HomePage() {
               directed the work and Claude Code wrote the code.
             </p>
             <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-              <Link className="link" href="/how-it-was-built">How it was built</Link>
               <a className="link" href="https://www.linkedin.com/in/ezra-friedlander">LinkedIn</a>
             </p>
           </aside>

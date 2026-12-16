@@ -12,8 +12,18 @@ learner said felt easier.
 Everything is saved in the browser. There is no server, account, or tracking. It isn't a
 diagnostic tool and has no norms.
 
-I directed the work and Claude Code wrote the code. The reasoning behind the main decisions is on
-the site's "How it was built" page.
+I directed the work and Claude Code wrote the code.
+
+## Main decisions
+
+- **Turns come in matched pairs.** Each pair has the same length, one read aloud and one not, in
+  random order, so the sound is the only difference.
+- **A person can change any mark.** The reviewer gives a reason, and the automatic mark and every
+  earlier change stay visible.
+- **A round is a log.** Only what was asked and answered is saved. The result is worked out from
+  it, so a correction updates everything.
+- **Nothing leaves the browser.** No accounts, analytics, or database, and the site's security
+  policy blocks requests to other sites.
 
 ## Run it
 
