@@ -42,6 +42,9 @@ think better of the work? If not, leave it out. When a choice is between more an
 - Nothing leaves the browser: no accounts, analytics, or background requests to other sites.
 - Every screen works on a phone and by keyboard, and color is never the only signal.
 - Run `npm run check` before calling work done, and look at the changed screens in a browser.
+- Review agents for the learner, clinician and helper, code, and UI/UX are in `.claude/agents/`, and
+  `/review-panel` runs several at once. They're slow, so don't start them unasked: after a change people
+  will see, offer the ones that fit in one line, and let Ezra decide.
 
 ## Writing on the site
 
