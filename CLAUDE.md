@@ -57,4 +57,4 @@ think better of the work? If not, leave it out. When a choice is between more an
 
 - Work on `main`. The history is part of the portfolio: small commits, one decision each, with the reason in
   the message.
-- The repo is meant to become public. Nothing private goes in files or commit messages.
+- Nothing private goes in files or commit messages.
