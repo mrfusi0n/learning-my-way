@@ -17,17 +17,7 @@ None of them is urgent. They're ranked by harm to the people in `PLAN.md`, then 
 - **Effort:** small to medium.
 - **Raised by:** learner, ui-ux-engineer.
 
-### 2. The learner is invited to look at their own marks
-
-- **Problem:** the main button on the "All done" screen is "Look at the answers". It shows ✓/✗ and
-  "2 of 6", but the plan says the learner never sees a score.
-- **Where:** `src/components/play.tsx`, the end screen.
-- **Fix:** make "Back to Learning My Way" the main button, and relabel the other one
-  "For the grown-up: see the answers".
-- **Effort:** small.
-- **Raised by:** learner.
-
-### 3. The result doesn't explain turns that don't count
+### 2. The result doesn't explain turns that don't count
 
 - **Problem:** a helper sees 6 turns but "5 of 5". The "–" mark is explained only by a hover tooltip,
   which doesn't work on a phone. With 8 turns and one set aside, the "too few" text says "A round of 8 or
@@ -42,7 +32,7 @@ None of them is urgent. They're ranked by harm to the people in `PLAN.md`, then 
 - **Effort:** small.
 - **Raised by:** clinician-helper, ui-ux-engineer.
 
-### 4. Code tidiness
+### 3. Code tidiness
 
 - **A rule file imports a screen file:** `src/lib/csv.ts` imports `shapeList` from
   `@/components/shapes`. Move the shape names and `shapeList` into `src/lib/shapes.ts`.
