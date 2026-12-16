@@ -46,6 +46,7 @@ npm run check    # lint, types, tests, production build (same as CI)
 | `src/components/` | Screens |
 | `src/components/clips.ts` | Plays the spoken directions by stitching recorded clips |
 | `scripts/make_clips.py` | Makes those clips in `public/audio` with Kokoro. Run it only if the wording changes; instructions are at the top. |
+| `.claude/agents/` | Review agents for Claude Code, each from one point of view: the learner, a clinician and helper, code, and UI/UX. They report and never edit. |
 
 `src/lib` has no React in it apart from the one hook in `store.ts`.
 
