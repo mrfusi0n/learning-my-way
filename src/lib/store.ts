@@ -78,15 +78,3 @@ function subscribe(listener: () => void) {
 export function useStore(): Snapshot | null {
   return useSyncExternalStore<Snapshot | null>(subscribe, getSnapshot, () => null);
 }
-
-/** Combines a backup with what is here. On a clash, the backup wins. */
-export function mergeData(current: Data, backup: Data): Data {
-  const byId = <T extends { id: string }>(mine: T[], theirs: T[]) => [
-    ...new Map([...mine, ...theirs].map((entry) => [entry.id, entry])).values(),
-  ];
-  return {
-    version: 1,
-    players: byId(current.players, backup.players),
-    sessions: byId(current.sessions, backup.sessions),
-  };
-}

@@ -32,7 +32,7 @@ npm run check    # lint, types, tests, production build (same as CI)
 | `src/lib/model.ts` | Saved data: Zod schemas, and the types that come from them |
 | `src/lib/shape-order.ts` | The rules: what to ask next, how to mark it, the result |
 | `src/lib/session.ts` | Starting, answering, and correcting a round |
-| `src/lib/store.ts` | Reading and writing browser storage, backups |
+| `src/lib/store.ts` | Reading and writing browser storage |
 | `src/components/` | Screens |
 | `src/components/clips.ts` | Plays the spoken directions by stitching recorded clips |
 | `scripts/make_clips.py` | Makes those clips in `public/audio` with Kokoro. Run it only if the wording changes; instructions are at the top. |

@@ -65,7 +65,7 @@ const leftOut: Point[] = [
   ],
   [
     "Accounts and syncing",
-    "A backup file moves rounds between devices. A server would mean holding personal data for very little gain.",
+    "Rounds stay on the device they were played on, and anyone can download a copy. A server would mean holding personal data for very little gain.",
   ],
 ];
 

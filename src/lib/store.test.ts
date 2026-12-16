@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dataSchema, emptyData } from "./model";
 import { SAMPLE_PLAYER_ID, withSample } from "./sample";
 import { withoutPlayer } from "./session";
-import { getSnapshot, mergeData, parseData, reload, update } from "./store";
+import { getSnapshot, parseData, reload, update } from "./store";
 
 const player = { id: "p", name: "P" };
 
@@ -50,16 +50,10 @@ describe("saving", () => {
   });
 });
 
-describe("backups", () => {
-  it("rejects files that aren't backups", () => {
+describe("reading saved data", () => {
+  it("rejects text that isn't saved data", () => {
     expect(parseData("not json")).toBeNull();
     expect(parseData('{"version":2}')).toBeNull();
-  });
-
-  it("merges without duplicating", () => {
-    const here = { ...emptyData, players: [player] };
-    const backup = { ...emptyData, players: [{ ...player, name: "Q" }, { ...player, id: "q" }] };
-    expect(mergeData(here, backup).players.map((p) => [p.id, p.name])).toEqual([["p", "Q"], ["q", "P"]]);
   });
 });
 
