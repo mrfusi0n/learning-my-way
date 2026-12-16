@@ -1,5 +1,7 @@
 # Learning My Way
 
+**Try it:** https://learning-my-way.vercel.app
+
 A small working app, and my portfolio site. The home page is the app, with a short box saying
 who made it and why. The app asks one question a parent or tutor can
 act on: does this one change help this person? One person plays a short round, then someone who
