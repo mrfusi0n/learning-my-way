@@ -36,9 +36,10 @@ Rules that keep it honest:
 
 ### 2. Second look (exists, gets extended)
 
-Someone who knows the learner goes through every answer, sees what happened, and can correct the
-automatic mark with a reason. The automatic mark always stays visible. Corrections flow through to the
-Shape order result, so a doorbell during one turn doesn't decide the answer.
+Someone who knows the learner goes through every answer and sees what happened. Marks are automatic.
+A turn where the page was left doesn't count, so a doorbell during one turn doesn't decide the answer.
+Changing marks by hand was removed on 2026-12-15: it was the most complicated control, and the learner's
+own "Oops" flag covers most of what it was for.
 
 ## Who it's for
 

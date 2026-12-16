@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { finalMark, markNames } from "@/lib/marks";
+import { markNames, markOf } from "@/lib/marks";
 import type { Player, Session } from "@/lib/model";
 import { SAMPLE_PLAYER_ID } from "@/lib/sample";
 import { useStore } from "@/lib/store";
-import { Correction } from "./correction";
 import { Missing } from "./missing";
 import { ShapeOrderAnswer, ShapeOrderResult } from "./shape-order-result";
 
@@ -34,8 +33,7 @@ function SessionReview({ session, player }: { session: Session; player: Player }
       <p className="mt-1 text-soft">{date}</p>
       {player.id === SAMPLE_PLAYER_ID && (
         <p className="mt-3 rounded-xl bg-blush px-4 py-2">
-          This person and their answers are invented, so you can look around. Change anything you
-          like.
+          This person and their answers are invented, so you can look around.
         </p>
       )}
 
@@ -53,24 +51,13 @@ function SessionReview({ session, player }: { session: Session; player: Player }
 
 function TrialRow({ index, session }: { index: number; session: Session }) {
   const trial = session.trials[index];
-  const mark = finalMark(trial);
+  const mark = markOf(trial);
   const color = { correct: "text-good", incorrect: "text-bad", skip: "text-soft" }[mark];
   return (
     <li className="grid gap-x-6 gap-y-2 border-b border-line py-4 sm:grid-cols-[1fr_9rem_7rem]">
       <ShapeOrderAnswer trial={trial} />
-      <p className={`font-semibold ${color}`}>
-        {markNames[mark]}
-        {trial.reviews.length > 0 && (
-          <span className="block text-sm font-normal text-soft">
-            {`Automatic: ${markNames[trial.auto]}`}
-          </span>
-        )}
-      </p>
-      <p className="tabular-nums">
-        {`${(trial.ms / 1000).toFixed(1)} s`}
-        {trial.interrupted && <span className="block text-sm text-soft">Left the page</span>}
-      </p>
-      <Correction trial={trial} index={index} session={session} />
+      <p className={`font-semibold ${color}`}>{markNames[mark]}</p>
+      <p className="tabular-nums">{`${(trial.ms / 1000).toFixed(1)} s`}</p>
     </li>
   );
 }

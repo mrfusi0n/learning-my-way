@@ -1,4 +1,6 @@
-import type { Mark, Trial } from "./model";
+import type { Trial } from "./model";
+
+export type Mark = "correct" | "incorrect" | "skip";
 
 export const markNames: Record<Mark, string> = {
   correct: "Correct",
@@ -6,14 +8,13 @@ export const markNames: Record<Mark, string> = {
   skip: "Doesn’t count",
 };
 
-/** The mark that counts: the latest human review, or the automatic mark. */
-export function finalMark(trial: Trial): Mark {
-  const latest = trial.reviews.at(-1);
-  return !latest || latest.mark === "auto" ? trial.auto : latest.mark;
+/** The automatic mark, except that a turn where the page was left doesn't count. */
+export function markOf(trial: Trial): Mark {
+  return trial.interrupted ? "skip" : trial.auto;
 }
 
 export function tally(trials: readonly Trial[]): { right: number; counted: number } {
-  const marks = trials.map(finalMark);
+  const marks = trials.map(markOf);
   return {
     right: marks.filter((mark) => mark === "correct").length,
     counted: marks.filter((mark) => mark !== "skip").length,

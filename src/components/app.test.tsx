@@ -190,30 +190,21 @@ it("lists saved rounds, and deletes them only after asking", () => {
   expect(getSnapshot().data).toEqual(emptyData);
 });
 
-it("shows the result, and a reviewer’s correction flows into it", () => {
+it("shows the result, with each answer’s notes", () => {
   update(() => withSample(emptyData, Date.now()));
   nav.id = SAMPLE_SESSION_ID;
   render(<Review />);
   expect(screen.getByRole("heading", { name: "Went better with reading aloud this time" })).toBeInTheDocument();
   expect(screen.getByText("5 of 5")).toBeInTheDocument();
-  // The doorbell turn was set aside, and the explanation says so in its numbers.
+  // The page was left on the doorbell turn, so it doesn't count, and the explanation says so in its numbers.
   expect(screen.getByText(/5 answers with reading aloud and 6 without/)).toBeInTheDocument();
   expect(screen.getByText("2 of 6")).toBeInTheDocument();
   expect(screen.getByText("Sample person said reading aloud felt easier.")).toBeInTheDocument();
   // The flag is shown, and doesn't change the count.
-  expect(screen.getByText("⚑ Learner said they made a mistake")).toBeInTheDocument();
+  expect(screen.getByText("⚑ Said they made a mistake")).toBeInTheDocument();
   expect(screen.getByText(/said they made a mistake on 1 answer/)).toBeInTheDocument();
-
-  const trials = (getSnapshot().data.sessions.find((s) => s.id === SAMPLE_SESSION_ID) !).trials;
-  const missed = trials.findIndex((t) => !t.item.aloud && t.auto === "incorrect");
-  click(`Change mark for answer ${missed + 1}`);
-  const form = within(screen.getByRole("button", { name: "Save" }).closest("form")!);
-  fireEvent.click(form.getByLabelText("Correct"));
-  fireEvent.click(form.getByRole("button", { name: "Save" }));
-  expect(screen.getByText("3 of 6")).toBeInTheDocument();
-  expect(screen.getByText("Changed to “Correct”. Slipped or mistyped")).toBeInTheDocument();
-  // The doorbell turn and this one.
-  expect(screen.getAllByText("Automatic: Missed")).toHaveLength(2);
+  expect(screen.getByText("⏸ Left the page, doesn’t count")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Change mark/ })).not.toBeInTheDocument();
 });
 
 it("saves the helper’s note without changing the result", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player, Session } from "./model";
-import { answerShapeOrder, finishShapeOrder, reviewTrial, startShapeOrder } from "./session";
+import { answerShapeOrder, finishShapeOrder, startShapeOrder } from "./session";
 import {
   counts,
   isInOrder,
@@ -104,14 +104,14 @@ describe("result", () => {
     expect(verdict(counts(session))).toBe("aloud");
   });
 
-  it("follows corrections, so one interrupted turn doesn't decide it", () => {
-    // Aloud right except one; plain right on 3 of 6. Gap 2 of 6: too close.
-    const session = play((aloud, turn) => (aloud ? turn !== 0 && turn !== 1 : turn % 4 < 2));
-    const before = counts(session);
-    expect(verdict(before)).toBe("close");
-    const missedAloud = session.trials.findIndex((t) => t.item.aloud && t.auto === "incorrect");
-    const corrected = reviewTrial(session, missedAloud, "skip", "Interrupted", 3);
-    expect(counts(corrected).aloud).toEqual({ right: before.aloud.right, counted: 5 });
-    expect(corrected.trials[missedAloud].auto).toBe("incorrect");
+  it("doesn't count a turn where the page was left, so one interruption doesn't decide it", () => {
+    const session = play((aloud) => aloud);
+    const left = session.trials.findIndex((t) => t.item.aloud);
+    const interrupted = {
+      ...session,
+      trials: session.trials.map((t, i) => (i === left ? { ...t, auto: "incorrect" as const, interrupted: true } : t)),
+    };
+    expect(counts(interrupted).aloud).toEqual(count(5, 5));
+    expect(counts(interrupted).plain).toEqual(count(0));
   });
 });

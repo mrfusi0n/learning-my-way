@@ -6,17 +6,9 @@ import { z } from "zod";
  *
  * A session is a log: each trial keeps what was asked, what was answered, and
  * the automatic mark. Anything else (counts, the result, the next turn) is worked
- * out from the log and never stored.
+ * out from the log and never stored. Rounds saved with corrections, which were
+ * removed, still load; the corrections are dropped.
  */
-
-export const markSchema = z.enum(["correct", "incorrect", "skip"]);
-export type Mark = z.infer<typeof markSchema>;
-
-const reviewSchema = z.object({
-  mark: z.union([markSchema, z.literal("auto")]),
-  reason: z.string().max(200),
-  at: z.number(),
-});
 
 const shape = z.number().int().min(0).max(7);
 
@@ -27,12 +19,10 @@ const trialSchema = z.object({
   answer: z.array(shape).max(7),
   auto: z.enum(["correct", "incorrect"]),
   ms: z.number().nonnegative(),
-  /** The page was hidden while this question was open, so the time is unreliable. */
+  /** The page was hidden while this question was open, so the turn doesn't count. */
   interrupted: z.boolean(),
   /** The learner pressed "Oops, I made a mistake". Shown to the reviewer; never changes the mark. */
   oops: z.boolean().default(false),
-  /** Corrections by a person, oldest first. The automatic mark is never changed. */
-  reviews: z.array(reviewSchema),
 });
 
 /** Which way the learner said felt easier, asked at the end of a round. */

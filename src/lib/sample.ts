@@ -1,6 +1,6 @@
 import type { Data, Player } from "./model";
 import { seeded } from "./random";
-import { answerShapeOrder, finishShapeOrder, reviewTrial, startShapeOrder, withoutPlayer } from "./session";
+import { answerShapeOrder, finishShapeOrder, startShapeOrder, withoutPlayer } from "./session";
 import { nextTurn } from "./shape-order";
 
 export const SAMPLE_PLAYER_ID = "sample";
@@ -18,8 +18,8 @@ export function withSample(data: Data, now: number): Data {
   let shapeOrder = startShapeOrder(player, { id: SAMPLE_SESSION_ID, now: startedAt, seed: 5 });
   const seen = { aloud: 0, plain: 0 };
   for (let item = nextTurn(shapeOrder); item; item = nextTurn(shapeOrder)) {
-    // Read aloud: all right except the fourth, when the doorbell rang. Without: only the two shortest,
-    // and the learner flagged the third as a mistake.
+    // Read aloud: all right except the fourth, when the doorbell rang and the page was left.
+    // Without: only the two shortest, and the learner flagged the third as a mistake.
     const n = item.aloud ? seen.aloud++ : seen.plain++;
     const right = item.aloud ? n !== 3 : n < 2;
     const [first, second, ...rest] = item.shapes;
@@ -29,17 +29,15 @@ export function withSample(data: Data, now: number): Data {
       oops: !item.aloud && n === 2,
     });
   }
-  shapeOrder = finishShapeOrder(shapeOrder, "aloud", startedAt + 300_000);
-  const doorbell = shapeOrder.trials.findIndex((trial) => trial.interrupted);
-  const reviewed = {
-    ...reviewTrial(shapeOrder, doorbell, "skip", "Interrupted: the doorbell rang", startedAt + 400_000),
-    note: "Said the shapes under their breath on the quiet turns.",
+  const finished = {
+    ...finishShapeOrder(shapeOrder, "aloud", startedAt + 300_000),
+    note: "Said the shapes under their breath on the quiet turns. The doorbell rang on one turn.",
   };
 
   const rest = withoutPlayer(data, SAMPLE_PLAYER_ID);
   return {
     ...rest,
     players: [...rest.players, player],
-    sessions: [...rest.sessions, reviewed],
+    sessions: [...rest.sessions, finished],
   };
 }

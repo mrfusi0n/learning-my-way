@@ -1,8 +1,8 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { finalMark, markNames } from "@/lib/marks";
-import type { Felt, Mark, Player, Session, Trial } from "@/lib/model";
+import { type Mark, markNames, markOf } from "@/lib/marks";
+import type { Felt, Player, Session, Trial } from "@/lib/model";
 import { withSession } from "@/lib/session";
 import { update } from "@/lib/store";
 import { type Count, counts, MIN_COUNTED, type Verdict, verdict } from "@/lib/shape-order";
@@ -15,7 +15,7 @@ const headlines: Record<Verdict, string> = {
   "too-few": "Not enough answers to compare",
 };
 
-/** Worded from the counts, so it stays true when a reviewer sets an answer aside. */
+/** Worded from the counts, so it stays true when a turn doesn’t count. */
 function explanation(result: Verdict, { aloud, plain }: { aloud: Count; plain: Count }): string {
   const sample =
     aloud.counted === plain.counted
@@ -55,7 +55,7 @@ export function ShapeOrderResult({ session, player }: { session: Session; player
       <p className="mt-5 text-xl">{`${player.name} ${feltSentences[session.felt ?? "none"]}`}</p>
       {flagged > 0 && (
         <p className="mt-2 max-w-prose">
-          {`${player.name} said they made a mistake on ${flagged === 1 ? "1 answer" : `${flagged} answers`}, flagged below. The counts don’t change unless you change a mark.`}
+          {`${player.name} said they made a mistake on ${flagged === 1 ? "1 answer" : `${flagged} answers`}, flagged below. Flagged answers still count.`}
         </p>
       )}
       <p className="mt-3 max-w-prose">{explanation(result, both)}</p>
@@ -77,8 +77,8 @@ function Way({ label, count, trials }: { label: string; count: Count; trials: Tr
       <p className="font-display text-4xl font-bold">{`${count.right} of ${count.counted}`}</p>
       <p aria-hidden="true" className="mt-1 flex gap-1.5 text-lg">
         {trials.map((trial, i) => (
-          <span key={i} title={markNames[finalMark(trial)]}>
-            {symbols[finalMark(trial)]}
+          <span key={i} title={markNames[markOf(trial)]}>
+            {symbols[markOf(trial)]}
           </span>
         ))}
       </p>
@@ -124,21 +124,30 @@ function HelperNote({ session }: { session: Session }) {
   );
 }
 
+/** What happened on a turn besides the taps, worded so the symbol isn't the only signal. */
+function notes(trial: Trial): string[] {
+  const stopped = !trial.oops && trial.answer.length < trial.item.shapes.length;
+  return [
+    trial.oops && "⚑ Said they made a mistake",
+    stopped && "? Said they didn’t remember",
+    trial.interrupted && "⏸ Left the page, doesn’t count",
+  ].filter((note) => note !== false);
+}
+
 /** One turn in the list of answers: which way, what was asked, and what was tapped. */
 export function ShapeOrderAnswer({ trial }: { trial: Trial }) {
   const { shapes: asked, aloud } = trial.item;
-  const stopped = trial.answer.length < asked.length;
   return (
     <div>
       <p className="font-semibold">{aloud ? "Read aloud" : "Not read aloud"}</p>
       <p className="text-soft">{`Tap these in order: ${shapeList(asked)}.`}</p>
       <ShapeRow label="Asked" items={asked} />
       <ShapeRow label="Tapped" items={trial.answer} />
-      {trial.oops ? (
-        <p className="mt-1 w-fit rounded-md bg-lit px-2 font-semibold">⚑ Learner said they made a mistake</p>
-      ) : (
-        stopped && <p className="text-sm text-soft">Then said they didn’t remember</p>
-      )}
+      {notes(trial).map((note) => (
+        <p key={note} className="mt-1 w-fit rounded-md bg-mist px-2 font-semibold">
+          {note}
+        </p>
+      ))}
     </div>
   );
 }

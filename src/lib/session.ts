@@ -1,5 +1,5 @@
 import { isInOrder } from "./shape-order";
-import type { Data, Felt, Mark, Player, Session } from "./model";
+import type { Data, Felt, Player, Session } from "./model";
 
 type Start = { id: string; now: number; seed: number };
 
@@ -32,26 +32,11 @@ export function answerShapeOrder(
 ): Session {
   const auto = isInOrder(item.shapes, answer) ? "correct" : "incorrect";
   const trial = { item, answer, auto, ms, interrupted, oops } as const;
-  return { ...session, trials: [...session.trials, { ...trial, reviews: [] }] };
+  return { ...session, trials: [...session.trials, trial] };
 }
 
 export function finishShapeOrder(session: Session, felt: Felt | null, now: number): Session {
   return { ...session, felt, endedAt: now };
-}
-
-/** Adds a correction. Earlier corrections and the automatic mark stay in the record. */
-export function reviewTrial(
-  session: Session,
-  index: number,
-  mark: Mark | "auto",
-  reason: string,
-  now: number,
-): Session {
-  const review = { mark, reason, at: now };
-  const trials = session.trials.map((trial, i) =>
-    i === index ? { ...trial, reviews: [...trial.reviews, review] } : trial,
-  );
-  return { ...session, trials };
 }
 
 /** Adds or replaces one session. */

@@ -4,13 +4,14 @@ import { emptyData } from "./model";
 import { withSample } from "./sample";
 
 describe("CSV copy", () => {
-  it("has a header and one row per answer, with corrections and flags in words", () => {
+  it("has a header and one row per answer, with marks and flags in words", () => {
     const lines = toCsv(withSample(emptyData, Date.now())).trimEnd().split("\r\n");
     expect(lines).toHaveLength(13);
     expect(lines[0]).toMatch(/^"Date","Name","Turn"/);
-    expect(lines.filter((line) => line.includes('"Doesn’t count","Interrupted: the doorbell rang"'))).toHaveLength(1);
-    const flagged = lines.slice(1).filter((line) => line.split('","')[8] === "Yes");
-    expect(flagged).toHaveLength(1);
+    const column = (n: number) => lines.slice(1).map((line) => line.split('","')[n]);
+    expect(column(6).filter((mark) => mark === "Doesn’t count")).toHaveLength(1);
+    expect(column(7).filter((flag) => flag === "Yes")).toHaveLength(1);
+    expect(column(8).filter((left) => left === "Yes")).toHaveLength(1);
     expect(lines.slice(1).every((line) => line.includes('"Sample person"'))).toBe(true);
   });
 

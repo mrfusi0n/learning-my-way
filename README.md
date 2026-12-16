@@ -3,7 +3,7 @@
 A small working app, and my portfolio site. The home page is the app, with a short box saying
 who made it and why. The app asks one question a parent or tutor can
 act on: does this one change help this person? One person plays a short round, then someone who
-knows them reviews every answer and can correct the marks.
+knows them looks over every answer and the result.
 
 In **Shape order**, a short list of shapes shows briefly, then you tap them in order. Half the
 turns also read the directions aloud. The result puts the two counts side by side, with what the
@@ -18,10 +18,10 @@ I directed the work and Claude Code wrote the code.
 
 - **Turns come in matched pairs.** Each pair has the same length, one read aloud and one not, in
   random order, so the sound is the only difference.
-- **A person can change any mark.** The reviewer gives a reason, and the automatic mark and every
-  earlier change stay visible.
+- **Marks are automatic, and what they miss is shown beside them.** A turn where the page was left
+  doesn't count. If the learner said they made a mistake or didn't remember, the answer says so.
 - **A round is a log.** Only what was asked and answered is saved. The result is worked out from
-  it, so a correction updates everything.
+  it and never stored.
 - **Nothing leaves the browser.** No accounts, analytics, or database, and the site's security
   policy blocks requests to other sites.
 

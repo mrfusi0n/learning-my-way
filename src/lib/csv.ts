@@ -1,5 +1,5 @@
 import { shapeList } from "@/components/shapes";
-import { finalMark, markNames } from "./marks";
+import { markNames, markOf } from "./marks";
 import type { Data, Felt } from "./model";
 
 const feltWords: Record<Felt, string> = {
@@ -17,7 +17,6 @@ const HEADER = [
   "Shapes",
   "Tapped",
   "Mark",
-  "Correction reason",
   "Learner flagged a mistake",
   "Page left during turn",
   "Seconds",
@@ -43,24 +42,20 @@ export function toCsv(data: Data): string {
   const names = new Map(data.players.map((player) => [player.id, player.name]));
   const sessions = [...data.sessions].sort((a, b) => a.startedAt - b.startedAt);
   const rows = sessions.flatMap((session) =>
-    session.trials.map((trial, i) => {
-      const review = trial.reviews.at(-1);
-      return [
-        when(session.startedAt),
-        names.get(session.playerId) ?? "",
-        `${i + 1} of ${session.turns}`,
-        trial.item.aloud ? "Yes" : "No",
-        shapeList(trial.item.shapes),
-        trial.answer.length ? shapeList(trial.answer) : "(didn’t remember)",
-        markNames[finalMark(trial)],
-        review && review.mark !== "auto" ? review.reason : "",
-        trial.oops ? "Yes" : "",
-        trial.interrupted ? "Yes" : "",
-        (trial.ms / 1000).toFixed(1),
-        session.felt ? feltWords[session.felt] : "",
-        session.note,
-      ];
-    }),
+    session.trials.map((trial, i) => [
+      when(session.startedAt),
+      names.get(session.playerId) ?? "",
+      `${i + 1} of ${session.turns}`,
+      trial.item.aloud ? "Yes" : "No",
+      shapeList(trial.item.shapes),
+      trial.answer.length ? shapeList(trial.answer) : "(didn’t remember)",
+      markNames[markOf(trial)],
+      trial.oops ? "Yes" : "",
+      trial.interrupted ? "Yes" : "",
+      (trial.ms / 1000).toFixed(1),
+      session.felt ? feltWords[session.felt] : "",
+      session.note,
+    ]),
   );
   return [HEADER, ...rows].map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";
 }
