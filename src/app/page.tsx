@@ -25,6 +25,7 @@ export default function HomePage() {
               directed the work and Claude Code wrote the code.
             </p>
             <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+              <a className="link" href="https://github.com/mrfusi0n/learning-my-way">The code and the reasoning</a>
               <a className="link" href="https://www.linkedin.com/in/ezra-friedlander">LinkedIn</a>
             </p>
           </aside>

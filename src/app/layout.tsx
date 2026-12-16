@@ -28,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-line py-6 text-soft">
           <div className="wrap flex flex-wrap gap-x-6">
             <span className="mr-auto">Made by Ezra Friedlander, Asheville, NC</span>
+            <a className="link" href="https://github.com/mrfusi0n/learning-my-way">Code on GitHub</a>
             <a className="link" href="https://www.linkedin.com/in/ezra-friedlander">LinkedIn</a>
           </div>
         </footer>
