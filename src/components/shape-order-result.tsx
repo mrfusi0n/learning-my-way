@@ -24,9 +24,9 @@ function explanation(result: Verdict, { aloud, plain }: { aloud: Count; plain: C
   switch (result) {
     case "aloud":
     case "plain":
-      return `The gap is at least half the turns, the line this app uses to call a difference. That’s ${sample}, still a small sample, so try another round on a different day before changing anything.`;
+      return `The shares of right answers each way are at least half apart, such as 5 of 6 against 2 of 6. That’s the line this app uses to call a difference, a design choice rather than a statistical test. This round had ${sample}, still a small sample, so try another round on a different day before changing anything.`;
     case "close":
-      return `The gap is less than half the turns, so this round doesn’t show that reading aloud makes a difference. That’s a common and useful answer. With ${sample}, another round on a different day would make it clearer.`;
+      return `The shares of right answers each way are less than half apart, so this round doesn’t show that reading aloud makes a difference. That’s a common and useful answer. With ${sample}, another round on a different day would make it clearer.`;
     case "too-few":
       return `Each way needs at least ${MIN_COUNTED} answers that count before the two are compared. A round of 8 or 12 turns can show a difference.`;
   }

@@ -17,11 +17,12 @@ I directed the work and Claude Code wrote the code.
 ## Main decisions
 
 - **Turns come in matched pairs.** Each pair has the same length, one read aloud and one not, in
-  random order, so the sound is the only difference.
+  random order. Both ways get the same lengths at the same points in the round, so the sound is the
+  planned difference. The shapes themselves change every turn.
 - **Marks are automatic, and what they miss is shown beside them.** A turn where the page was left
   doesn't count. If the learner said they made a mistake or didn't remember, the answer says so.
-- **A round is a log.** Only what was asked and answered is saved. The result is worked out from
-  it and never stored.
+- **A round is a log.** Only what was asked, what was answered, and the automatic mark are saved.
+  The result is worked out from it and never stored.
 - **Nothing leaves the browser.** No accounts, analytics, or database, and the site's security
   policy blocks requests to other sites.
 
@@ -41,7 +42,7 @@ npm run check    # lint, types, tests, production build (same as CI)
 |---|---|
 | `src/lib/model.ts` | Saved data: Zod schemas, and the types that come from them |
 | `src/lib/shape-order.ts` | The rules: what to ask next, how to mark it, the result |
-| `src/lib/session.ts` | Starting, answering, and correcting a round |
+| `src/lib/session.ts` | Starting, answering, and finishing a round |
 | `src/lib/store.ts` | Reading and writing browser storage |
 | `src/components/` | Screens |
 | `src/components/clips.ts` | Plays the spoken directions by stitching recorded clips |

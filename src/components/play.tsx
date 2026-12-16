@@ -123,7 +123,7 @@ function ShapeOrderIntro({ clips, session, onBegin }: IntroProps) {
           ) : (
             <fieldset>
               <legend className="font-semibold">How many turns?</legend>
-              <p className="mb-3 text-soft">4 is a quick look. It takes 8 or 12 to show a difference.</p>
+              <p className="mb-3 text-soft">4 is a quick look. It takes 8 or 12 turns to compare the two ways.</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {ROUND_SIZES.map((turns) => (
                   <button

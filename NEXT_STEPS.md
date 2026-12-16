@@ -42,25 +42,7 @@ None of them is urgent. They're ranked by harm to the people in `PLAN.md`, then 
 - **Effort:** small.
 - **Raised by:** clinician-helper, ui-ux-engineer.
 
-### 4. Some wording claims more than the code does
-
-- **README, line 20:** "so the sound is the only difference" isn't true, because the shapes change on
-  every turn. Say instead that both ways get the same lengths at the same points in the round, and
-  that the sound is the planned difference.
-- **Result screen:** "The gap is at least half the turns" doesn't match `verdict()`, which compares the
-  share of right answers each way. Reword it to talk about the shares, and say the line is a design
-  choice, not a statistical test.
-- **`play.tsx`:** the hint "It takes 8 or 12 to show a difference" promises a result that may not come.
-  Try "It takes 8 or 12 turns to compare the two ways."
-- **Out of date since hand corrections were removed:**
-  - README line 44 says `session.ts` handles "correcting a round".
-  - README line 23 says only what was asked and answered is saved, while line 53 says marks are too.
-  - The comment in `shape-order.ts` line 68 says "after any corrections".
-  - The note in `model.ts` lines 9–10 still mentions corrections.
-- **Effort:** small.
-- **Raised by:** clinician-helper, code-reviewer.
-
-### 5. Code tidiness
+### 4. Code tidiness
 
 - **A rule file imports a screen file:** `src/lib/csv.ts` imports `shapeList` from
   `@/components/shapes`. Move the shape names and `shapeList` into `src/lib/shapes.ts`.

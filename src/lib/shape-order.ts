@@ -65,7 +65,7 @@ export function isInOrder(shapes: readonly number[], answer: readonly number[]):
 
 export type Count = { right: number; counted: number };
 
-/** Right answers and answers that count, for each way, after any corrections. */
+/** Right answers and answers that count, for each way. */
 export function counts(session: Pick<Session, "trials">): { aloud: Count; plain: Count } {
   return {
     aloud: tally(session.trials.filter((trial) => trial.item.aloud)),
