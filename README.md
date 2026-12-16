@@ -16,6 +16,29 @@ diagnostic tool and has no norms.
 
 I directed the work and Claude Code wrote the code.
 
+## How I built this
+
+This application was a software experiment in working with AI in a somewhat unusual way. Instead
+of starting with business problem analysis and research, and compiling that into detailed
+documentation for exactly how the application should work, I gave Claude Code a general idea of
+what I was looking for and told it to go ahead. It filled in the many gaps with its ideas and built
+a fairly complex application.
+
+I then reviewed what it had made and decided what I liked and what I didn't, and what made sense
+and what didn't. From there, I worked iteratively with the AI to remove unneeded functionality,
+focus and simplify the application. With AI sub-agents reviewing it from multiple perspectives
+(learner, clinician, parent, code and UI/UX), the application solidified into what you see now. It
+isn't fully complete, but it does present a working idea.
+
+Overall, I enjoyed this experiment but would not necessarily recommend it. On the one hand, it
+presented me with ideas I might not have thought of. On the other hand, it created a bit of a mess
+that needed to be trimmed and consolidated into something coherent. It made software development
+feel a bit like modeling a blob of clay instead of building from the ground up with bricks.
+
+Next time, I would blend this approach with the traditional one of defining the documentation
+first. I would be more explicit about where I was intentionally ambiguous and where I wanted the AI
+to explore ideas I might not have thought of.
+
 ## Main decisions
 
 - **Turns come in matched pairs.** Each pair has the same length, one read aloud and one not, in

@@ -24,7 +24,12 @@ export default function HomePage() {
               software. I made Learning My Way to show how I think about a product and build it. I
               directed the work and Claude Code wrote the code.
             </p>
+            <p className="mt-2">
+              It was a software experiment: I gave Claude Code a general idea, let it build, then
+              worked iteratively to trim it into something focused and coherent.
+            </p>
             <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+              <a className="link" href="https://github.com/mrfusi0n/learning-my-way#how-i-built-this">How I built this</a>
               <a className="link" href="https://github.com/mrfusi0n/learning-my-way">The code and the reasoning</a>
               <a className="link" href="https://www.linkedin.com/in/ezra-friedlander">LinkedIn</a>
             </p>
