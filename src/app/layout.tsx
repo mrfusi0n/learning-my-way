@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, Gabarito } from "next/font/google";
 import Link from "next/link";
+import { VisitCount } from "@/components/visit-count";
 import "./globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <a className="link" href="https://www.linkedin.com/in/ezra-friedlander">LinkedIn</a>
           </div>
         </footer>
+        <VisitCount />
       </body>
     </html>
   );

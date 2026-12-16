@@ -39,7 +39,8 @@ think better of the work? If not, leave it out. When a choice is between more an
   avoid new dependencies unless they clearly earn their place.
 - Rules live in `src/lib` as plain functions with tests. Screens live in `src/components`.
 - Save the log of what happened; work out everything else from it.
-- Nothing leaves the browser: no accounts, analytics, or background requests to other sites.
+- The user's data never leaves the browser: no accounts, and no requests to other sites. Page visits are
+  counted (page, country, device) with the round id stripped; never send names, answers or saved rounds.
 - Every screen works on a phone and by keyboard, and color is never the only signal.
 - Run `npm run check` before calling work done, and look at the changed screens in a browser.
   On Windows, run it from PowerShell. From Git Bash the path starts with a lowercase `c:`, Vitest

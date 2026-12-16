@@ -48,8 +48,8 @@ to explore ideas I might not have thought of.
   doesn't count. If the learner said they made a mistake or didn't remember, the answer says so.
 - **A round is a log.** Only what was asked, what was answered, and the automatic mark are saved.
   The result is worked out from it and never stored.
-- **Nothing leaves the browser.** No accounts, analytics, or database, and the site's security
-  policy blocks requests to other sites.
+- **Your data never leaves the browser.** No accounts or database; names and answers are never
+  sent anywhere, and the site's security policy blocks requests to other sites.
 
 ## Run it
 
