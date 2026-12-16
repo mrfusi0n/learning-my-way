@@ -1,45 +1,29 @@
 # Plan
 
-**Status: steps 2 to 5 built, 2026-12-15, for review. Step 1 (putting the site online) is not done.**
-The app is Shape order and its review screen. Backtrack and Math facts are gone.
+**Status (2026-12-15):** built and online at https://learning-my-way.vercel.app. The app is Shape order
+and its review screen. Earlier activities, Backtrack and Math facts, were removed to keep one clear idea.
 
 ## The idea
 
 Most assessments ask how well someone does under one fixed set of conditions. Learning My Way asks a
 smaller question that a family or tutor can act on: **does this one change help this person?**
 
-It does that with two features, and no more.
-
-### 1. Shape order (new)
-
-The learner follows short directions on the shape board: "Tap the star, then the circle, then the
-square." Half the turns are plain: the directions show briefly, then disappear. The other half add one
-support: the directions are also read aloud. The two kinds are mixed together, matched in length, and
-drawn from the same rules.
-
-Afterward the learner says which way felt easier. The result puts the counts side by side:
+**Shape order.** The learner follows short directions on the shape board: "Tap these in order: star,
+circle, square." Half the turns also read the directions aloud. The two kinds are mixed together and
+matched in length. Afterward the learner says which way felt easier, and the result puts the counts
+side by side:
 
 > With reading aloud: 5 of 6. Without: 2 of 6. Sam said reading aloud felt easier.
 
-The helper can add an optional note beside the counts, for what they saw that the counts can't show:
-"Repeated the words under her breath on the quiet turns." It's plain text, with no checklists or
-categories, and it never changes the result.
+**The review.** Someone who knows the learner looks over every answer and the result, and can add a
+note in their own words. Marks are automatic. A turn where the page was left doesn't count, and the
+learner's "Oops, I made a mistake" flag is shown beside the answer without changing it.
 
 Rules that keep it honest:
 
-- **"Too close to call" is a normal result,** shown as plainly as a difference. Six turns each way is a
-  small sample, so the page always shows the counts and suggests repeating on another day.
-- **It tests a support, never a type of person.** It must not say "visual learner" or "auditory
-  learner." Matching teaching to a learning style is not supported by research, and the app's name
-  makes that mistake easy to read into it.
-- **No norms, scores against other people, or diagnosis.**
-
-### 2. Second look (exists, gets extended)
-
-Someone who knows the learner goes through every answer and sees what happened. Marks are automatic.
-A turn where the page was left doesn't count, so a doorbell during one turn doesn't decide the answer.
-Changing marks by hand was removed on 2026-12-15: it was the most complicated control, and the learner's
-own "Oops" flag covers most of what it was for.
+- **"Too close to call" is a normal result,** shown as plainly as a difference. The counts are always
+  shown, and a 4-turn round never calls a difference.
+- **It tests one support for one person.** No norms, scores against other people, or diagnosis.
 
 ## Who it's for
 
@@ -51,55 +35,24 @@ own "Oops" flag covers most of what it was for.
 Two more people shape the details without getting features of their own:
 
 - **A visiting developer or hiring manager** has about three minutes, probably on a phone. They need to
-  try it with no setup, see an interesting result, and find the reasoning and code quickly.
+  try it with no setup, see a result, and find the reasoning and code quickly.
 - **A clinician** may look at it. Nothing in it should make one wince: no overclaiming, no hidden
   scoring, no invented science.
 
-## What happens to the current activities
+## Decisions made along the way
 
-- **Backtrack** is replaced by Shape order, which reuses its board, timing, and reload protection.
-  Remembering shapes backwards is a common kind of test and gives a helper nothing to act on.
-- **Math facts** is removed (2026-12-15). It doubled the screens and the explaining, and pulled
-  attention from the main question. It's in the git history if it's ever wanted again.
-
-## The home page is the app (2026-12-15)
-
-The site is called Learning My Way, so the home page is the app itself: its question, a Start
-button with an optional nickname, and the shape board. A small "About this site" box says who
-made it and links to LinkedIn. Past work is left to the resume, and the main decisions to the README. A home page
-that opened with "Ezra Friedlander" made it unclear what the site was.
-
-## Order of work
-
-Each step leaves the site working and fit to show.
-
-1. Put the current site online.
-2. Shape order rules in `src/lib`, with tests: matched, mixed turns; marking; when a difference is called.
-3. The Shape order screen, replacing the Backtrack try-it on the home page.
-4. The result and review, with a sample person for visitors who don't want to play.
-5. Remove Backtrack. Update "How it was built" and the README. Check on a phone and with a keyboard.
-
-**Done means** a stranger can go from the home page to a Shape order result in three minutes on a phone.
-Then stop.
+- **Recorded clips, not browser speech.** Browser voices vary, and some send text to a server. Clips are
+  made ahead of time with Kokoro, an open voice model, and stitched together on the page.
+- **Where the line is drawn.** A difference is called when the gap is at least half the turns, with at
+  least 4 answers that count each way. That's a design choice, not a statistical test.
+- **The home page is the app.** A short box says who made it. Past work is left to the resume.
+- **No hand corrections.** Changing marks by hand was the most complicated control, and the learner's
+  own flag covers most of what it was for.
 
 ## Later, maybe
 
-Not on the site. No empty screens or disabled buttons.
+Not on the site.
 
 - Other supports: one step at a time, larger text, extra time.
 - A one-page printout to bring to a school or clinician meeting.
 - A clinician view across several learners, which would need accounts and a server.
-
-## Open questions
-
-1. Is Shape order the right main idea, and should it replace Backtrack?
-2. Is reading aloud the right first support? It's a familiar accommodation and easy to explain.
-3. Browser speech or recorded clips? Browser speech takes less work, but voices vary and some send text
-   to a server, which would break "nothing leaves the browser." Suggested: use only voices that run on
-   the device, and fall back to recorded clips if those sound poor. Another option: make the clips
-   ahead of time with a free voice model that runs on a computer (Kokoro, Apache 2.0), and ship them
-   with the site. *Built: clips made ahead of time with Kokoro (voice `af_heart`), stitched on the page.
-   Directions are a list ("Tap these in order: star, circle, square"), spoken and shown the same way.*
-4. How big must a gap be before the app says a support helped? Suggested start: at least 3 of 6, with
-   counts always shown. It's a design choice, not a statistical finding, and the site should say so.
-   *Built: a gap of at least half the turns, with at least 4 answers that count each way.*

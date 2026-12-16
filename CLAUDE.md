@@ -3,7 +3,7 @@
 # Learning My Way
 
 Ezra Friedlander's portfolio site, built around one small working app about learning. Read `PLAN.md` for
-the scope, the people it serves, and the open questions. Read `README.md` for the code layout.
+the scope, the people it serves, and the decisions made so far. Read `README.md` for the code layout.
 
 ## The point of this project
 
